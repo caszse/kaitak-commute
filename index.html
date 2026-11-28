@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>啟德返工易</title>
+  <style>
+    :root {
+      --bg: #0b111e;
+      --surface: #131c2e;
+      --surface-2: #1b263d;
+      --surface-3: #24324f;
+      --border: #2a3958;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #d4b06a;
+      --gold-text: #111827;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --gold: #b88b3a;
+      --gold-text: #ffffff;
+      --green: #15803d;
+      --green-bg: rgba(21, 128, 61, 0.12);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.12);
+      --blue: #0284c7;
+      --blue-bg: rgba(2, 132, 199, 0.12);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 12px calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* Single-Line Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .clock-pill {
+      font-variant-numeric: tabular-nums;
+      cursor: default;
+      color: var(--gold);
+    }
+
+    /* Card Containers */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.route-selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), var(--shadow);
+    }
+
+    .sub-strip {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Compact Segmented Mode Switcher */
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mini-seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mini-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-seg-btn.active {
+      background-color: var(--gold);
+      color: var(--gold-text);
+    }
+
+    /* Horizontal Preset Pills & Add-On Chips */
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9999px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-btn.active {
+      background-color: var(--gold);
+      border-color: var(--gold);
+      color: var(--gold-text);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .field-input {
+      width: 100%;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    /* API Refresh Strip */
+    .api-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+    }
+
+    .api-status-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--green);
+      flex-shrink: 0;
+    }
+
+    .status-dot.warn {
+      background-color: var(--red);
+    }
+
+    .retry-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .refresh-now-btn {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* High-Density Two-Column Route Card */
+    .route-split {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .route-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .route-right {
+      flex-shrink: 0;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .op-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .op-kmb {
+      background-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    .op-gmb {
+      background-color: #15803d;
+      color: #ffffff;
+    }
+
+    .route-num {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-right: 2px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    button.tag-pill {
+      cursor: pointer;
+    }
+
+    .tag-gold {
+      background-color: rgba(212, 176, 106, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .tag-green {
+      background-color: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--green);
+    }
+
+    .tag-red {
+      background-color: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: var(--red);
+    }
+
+    .tag-blue {
+      background-color: var(--blue-bg);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--blue);
+    }
+
+    .fare-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .route-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .boarding-big {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .wait-highlight {
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .arrive-big {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .arrive-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .missed-strip {
+      background-color: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-eta-box {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .next-eta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-line {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Unified Settings Divider */
+    .settings-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    /* Fixed Bottom 3-Tab Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background-color: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 456px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 3px;
+    }
+
+    .nav-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 6px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-tab-btn.active {
+      background-color: var(--gold);
+      color: var(--gold-text);
+    }
+
+    /* Tab Panels & Utility */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background-color: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      border-radius: 9999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Single-Line Ultra-Compact Top Header -->
+    <header class="top-bar">
+      <h1 class="app-title">啟德返工易</h1>
+      <div class="header-actions">
+        <span id="live-clock" class="header-pill clock-pill">--:--</span>
+        <button id="btn-top-refresh" type="button" class="header-pill">更新</button>
+        <button id="btn-theme" type="button" class="header-pill">淺色</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: 出門 (Commute - Future-Only Dynamic Presets) -->
+    <main id="tab-commute" class="tab-panel active">
+      <!-- Unified Mode & Time Control Card -->
+      <section class="card">
+        <div class="mode-row">
+          <div class="mini-seg" role="group" aria-label="計算模式">
+            <button id="btn-mode-depart" type="button" class="mini-seg-btn active">出門時間</button>
+            <button id="btn-mode-meeting" type="button" class="mini-seg-btn">開會倒數</button>
+          </div>
+          <button id="yt-status-chip" type="button" class="tag-pill tag-gold" aria-pressed="true">油塘轉車 +5m</button>
+        </div>
+
+        <!-- Leave Time Presets (Dynamically populated strictly >= effNow) -->
+        <div id="depart-presets-box">
+          <div id="depart-presets-grid" class="grid-5"></div>
+          <div id="custom-depart-row" class="hidden" style="margin-bottom: 8px;">
+            <input id="input-custom-depart" type="time" class="field-input" aria-label="自訂出門時間" />
+          </div>
+        </div>
+
+        <!-- Meeting Countdown Presets (Dynamically populated strictly >= effNow + 45m) -->
+        <div id="meeting-presets-box" class="hidden">
+          <div id="meeting-presets-grid" class="grid-4"></div>
+          <div id="custom-meeting-row" class="hidden" style="margin-bottom: 8px;">
+            <input id="input-meeting-time" type="time" class="field-input" aria-label="自訂開會時間" />
+          </div>
+        </div>
+
+        <!-- Single-Line Summary -->
+        <div id="summary-strip" class="sub-strip">出門 --:-- → 抵站 --:--（步行 4 分鐘）</div>
+      </section>
+
+      <!-- Single-Row En-Route Add-Ons (Applied AFTER alighting at Quarry Bay) -->
+      <section class="card" style="padding: 8px 12px;">
+        <div class="section-hdr" style="margin-bottom: 5px;">
+          <span style="font-size: 11.5px; font-weight: 700; color: var(--muted);">順路附加耗時（抵鰂魚涌後計入）</span>
+          <span id="addon-badge" style="font-size: 11.5px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums;">額外 +0 分鐘</span>
+        </div>
+        <div class="grid-3">
+          <button type="button" class="pill-btn addon-btn" data-addon="breakfast">+早餐 +6m</button>
+          <button type="button" class="pill-btn addon-btn" data-addon="coffee">+咖啡 +4m</button>
+          <button type="button" class="pill-btn addon-btn" data-addon="store">+便利店 +3m</button>
+        </div>
+        <p id="addon-locked-msg" class="hidden" style="font-size: 11px; color: var(--red); margin-top: 5px;">無實時班次或已收車，順路附加耗時已自動鎖定。</p>
+      </section>
+
+      <!-- Out of Service / No Real-Time Banner -->
+      <section id="no-service-banner" class="card hidden" style="border-color: rgba(239, 68, 68, 0.45);">
+        <div class="section-hdr" style="margin-bottom: 4px;">
+          <span id="no-service-title" style="font-size: 13px; font-weight: 800; color: var(--red);">無實時班次 / 已收車</span>
+          <span class="tag-pill tag-red">純實時數據 · 鎖定落單</span>
+        </div>
+        <p id="no-service-desc" style="font-size: 11.5px; color: var(--muted);">現時無九巴 5R 或小巴 86 實時到站數據（絕不使用推算班次）。順路附加耗時與早餐落單已自動鎖定。</p>
+      </section>
+
+      <!-- Route Cards Container (Fastest Route Auto-Pinned to Top by Default) -->
+      <div id="routes-container"></div>
+
+      <!-- Compact API Refresh & Auto-Retry Bar (Placed Below Route Cards) -->
+      <section class="card api-strip">
+        <div class="api-status-left">
+          <span id="api-dot" class="status-dot"></span>
+          <span id="api-countdown" class="retry-text">下次自動更新：30 秒後</span>
+        </div>
+        <button id="btn-refresh-api" type="button" class="refresh-now-btn">立即刷新 API</button>
+      </section>
+    </main>
+
+    <!-- TAB 2: 早餐 (Breakfast) -->
+    <main id="tab-breakfast" class="tab-panel">
+      <section id="bf-lock-banner" class="card hidden" style="border-color: rgba(239, 68, 68, 0.45);">
+        <div class="section-hdr" style="margin-bottom: 4px;">
+          <span style="font-size: 13px; font-weight: 800; color: var(--red);">無實時車次提示</span>
+          <span class="tag-pill tag-red">取餐時間待定</span>
+        </div>
+        <p style="font-size: 11.5px; color: var(--muted);">現時無九巴 5R 或小巴 86 實時班次（或已收車），暫無法估算到站取餐時間，但仍可直接開啟外賣平台。</p>
+      </section>
+
+      <!-- Today's Pick-Up Numbers & Direct Order Status Shortcuts -->
+      <section class="card" style="border-color: var(--gold);">
+        <div class="section-hdr">
+          <span class="section-title">今日取餐號隨手記</span>
+          <button id="btn-clear-pickups" type="button" class="refresh-now-btn" style="font-size: 11px;">清除號碼</button>
+        </div>
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <div class="sub-strip" style="padding: 8px 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+              <span style="font-size: 11px; font-weight: 800; color: var(--muted);">麥當勞取餐號</span>
+              <a href="https://www.mcdonalds.com.hk/" target="_blank" rel="noopener noreferrer" style="font-size: 10.5px; font-weight: 800; color: var(--gold); text-decoration: none;">麥當勞訂單 ↗</a>
+            </div>
+            <input id="in-pickup-mcd" type="text" maxlength="12" placeholder="#342" aria-label="麥當勞取餐號" style="width: 100%; background: transparent; border: none; outline: none; font-size: 24px; font-weight: 900; letter-spacing: 0.04em; color: var(--gold); font-variant-numeric: tabular-nums;" />
+          </div>
+          <div class="sub-strip" style="padding: 8px 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+              <span style="font-size: 11px; font-weight: 800; color: var(--muted);">foodpanda 取餐號</span>
+              <a href="https://www.foodpanda.hk/orders" target="_blank" rel="noopener noreferrer" style="font-size: 10.5px; font-weight: 800; color: var(--gold); text-decoration: none;">foodpanda 訂單 ↗</a>
+            </div>
+            <input id="in-pickup-fp" type="text" maxlength="12" placeholder="#A8B2" aria-label="foodpanda 取餐號" style="width: 100%; background: transparent; border: none; outline: none; font-size: 24px; font-weight: 900; letter-spacing: 0.04em; color: var(--gold); font-variant-numeric: tabular-nums;" />
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 6px;">
+          <a href="https://www.mcdonalds.com.hk/" target="_blank" rel="noopener noreferrer" class="pill-btn" style="text-decoration: none; padding: 6px 8px;">開啟麥當勞查看叫號 ↗</a>
+          <a href="https://www.foodpanda.hk/orders" target="_blank" rel="noopener noreferrer" class="pill-btn" style="text-decoration: none; padding: 6px 8px;">開啟 foodpanda 訂單 ↗</a>
+        </div>
+      </section>
+
+      <!-- Quick Ordering Platforms Card -->
+      <section class="card">
+        <div class="section-hdr">
+          <span class="section-title">常用外賣 / 落單平台</span>
+          <button id="btn-toggle-platform-edit" type="button" class="refresh-now-btn" style="font-size: 11px;">編輯網址</button>
+        </div>
+        <div id="bf-platforms-grid" class="grid-2" style="gap: 6px;"></div>
+        <div id="bf-platform-editor" class="hidden" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-size: 11px; color: var(--muted);">可貼上鰂魚涌分店專屬網址（自動儲存）：</div>
+          <div id="bf-platform-inputs" style="display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+      </section>
+
+      <!-- Custom Meal Set Shortcuts Card -->
+      <section class="card">
+        <div class="section-hdr">
+          <span class="section-title">常吃 Meal Set 快捷鍵</span>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span id="bf-pickup-badge" class="tag-pill tag-gold">預計取餐 --:--</span>
+            <button id="btn-toggle-add-meal" type="button" class="refresh-now-btn" style="font-size: 11px; border-color: var(--gold); color: var(--gold);">+ 新增</button>
+          </div>
+        </div>
+        <p style="font-size: 11.5px; color: var(--muted); margin-bottom: 8px;">根據選用路線到達鰂魚涌站時間，自動計算最遲落單時間，點「一鍵落單」直接跳轉下單。</p>
+
+        <!-- Add Custom Meal Set Form -->
+        <div id="bf-add-meal-box" class="sub-strip hidden" style="margin-bottom: 8px; padding: 9px 10px;">
+          <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px; color: var(--gold);">新增自訂 Meal Set 快捷鍵</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <input id="in-meal-name" type="text" class="field-input" placeholder="套餐名稱（例：麥當勞豬柳蛋漢堡餐）" />
+            <div style="display: flex; gap: 4px; flex-wrap: wrap;" id="bf-quick-url-fill"></div>
+            <input id="in-meal-url" type="url" inputmode="url" class="field-input" placeholder="落單網址（https://...）" />
+            <div class="grid-2">
+              <div>
+                <label style="display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 2px;">價錢（選填，如 $35）</label>
+                <input id="in-meal-price" type="text" class="field-input" placeholder="$35" />
+              </div>
+              <div>
+                <label style="display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 2px;">預計製作（分鐘）</label>
+                <input id="in-meal-prep" type="number" min="1" max="45" class="field-input" value="6" />
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 2px;">
+              <button id="btn-cancel-meal" type="button" class="refresh-now-btn">取消</button>
+              <button id="btn-save-meal" type="button" class="pill-btn active" style="padding: 5px 14px;">儲存快捷鍵</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bf-menu-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: 設定 (Settings - Consolidated Commute Parameters & Fares Card) -->
+    <main id="tab-settings" class="tab-panel">
+      <!-- Unified Commute Parameters & Fare Settings Card -->
+      <section class="card">
+        <div class="section-hdr">
+          <span class="section-title">通勤參數與車費設定</span>
+          <button id="btn-reset-fares" type="button" class="refresh-now-btn" style="font-size: 11px;">重設車費</button>
+        </div>
+
+        <!-- Symmetrical 3-Row x 2-Column Walking, Buffer & Ride Parameters -->
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">屋企 → 天璽．海站步行（分）</label>
+            <input id="input-walk-stop" type="number" min="1" max="30" class="field-input" value="4" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">鰂魚涌站 → FWD 步行（分）</label>
+            <input id="input-walk-office" type="number" min="1" max="30" class="field-input" value="7" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">開會前入公司緩衝（分）</label>
+            <input id="input-office-buffer" type="number" min="0" max="60" class="field-input" value="10" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">油塘轉車緩衝（分）</label>
+            <input id="in-yt-mins" type="number" min="0" max="30" class="field-input" value="5" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">5R 巴士車程（分）</label>
+            <input id="input-ride-5r" type="number" min="3" max="45" class="field-input" value="14" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">86 小巴車程（分）</label>
+            <input id="input-ride-86" type="number" min="3" max="45" class="field-input" value="12" />
+          </div>
+        </div>
+
+        <hr class="settings-divider" />
+
+        <!-- Customizable Fare Settings -->
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">九巴 5R 單程 ($)</label>
+            <input id="input-fare-5r" type="number" step="0.1" min="0" inputmode="decimal" class="field-input" value="8.1" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">小巴 86 單程 ($)</label>
+            <input id="input-fare-86" type="number" step="0.1" min="0" inputmode="decimal" class="field-input" value="7.1" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">牛頭角→鰂魚涌 港鐵 ($)</label>
+            <input id="input-fare-mtr-5r" type="number" step="0.1" min="0" inputmode="decimal" class="field-input" value="10.3" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px;">九龍灣→鰂魚涌 港鐵 ($)</label>
+            <input id="input-fare-mtr-86" type="number" step="0.1" min="0" inputmode="decimal" class="field-input" value="10.3" />
+          </div>
+        </div>
+        <div id="fare-total-preview" class="sub-strip" style="text-align: center; color: var(--gold);">5R 總車費：$18.4 ｜ 86 總車費：$17.4</div>
+      </section>
+
+      <!-- Time Simulation & Public API Status -->
+      <section class="card">
+        <div class="section-hdr">
+          <span class="section-title">時段與公開數據狀態</span>
+          <span id="sim-status-tag" class="tag-pill tag-green">正常實時查詢</span>
+        </div>
+        <p style="font-size: 11.5px; color: var(--muted); margin-bottom: 8px;">嚴格採用九巴及專線小巴官方公開實時 API，絕不使用頻率推算。可模擬不同時段測試鎖定邏輯：</p>
+        <div class="grid-3">
+          <button type="button" class="pill-btn sim-btn active" data-sim="auto">自動跟隨系統</button>
+          <button type="button" class="pill-btn sim-btn" data-sim="morning">平日早上 07:45</button>
+          <button type="button" class="pill-btn sim-btn" data-sim="late">深夜已收車 23:55</button>
+        </div>
+      </section>
+
+      <!-- Live Endpoint Diagnostics -->
+      <section class="card">
+        <div class="section-hdr">
+          <span class="section-title">API 站點校準與即時診斷</span>
+        </div>
+        <div id="diag-box" class="sub-strip" style="font-size: 11px; line-height: 1.5; color: var(--muted); word-break: break-all;">正在初始化實時端點...</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fixed Bottom 3-Tab Navigation Bar -->
+  <nav class="bottom-nav" aria-label="主導覽列">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab-btn active" data-tab="commute">出門</button>
+      <button type="button" class="nav-tab-btn" data-tab="breakfast">早餐</button>
+      <button type="button" class="nav-tab-btn" data-tab="settings">設定</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'kaitak_commute_v3';
+      var EXCLUDED_KMB_5R_RETURN_STOP = '2264B8B071950A1B'; /* KA560 Return direction stop ID to exclude */
+      var memoryFallback = {};
+
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+        }
+      }
+
+      function safeSetItem(key, value) {
+        memoryFallback[key] = value;
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          /* Ignore sandboxed storage restriction */
+        }
+      }
+
+      var DEFAULT_PLATFORMS = [
+        { id: 'mcd', name: '麥當勞 McDonald\'s', url: 'https://www.mcdonalds.com.hk/' },
+        { id: 'foodpanda', name: 'foodpanda', url: 'https://www.foodpanda.hk/' },
+        { id: 'keeta', name: 'Keeta', url: 'https://www.mykeeta.com/' },
+        { id: 'openrice', name: 'OpenRice 訂座/外賣', url: 'https://www.openrice.com/zh/hongkong' }
+      ];
+
+      var DEFAULT_MEAL_SETS = [
+        { id: 'mcd-sausage-egg', name: '麥當勞豬柳蛋漢堡餐', url: 'https://www.mcdonalds.com.hk/', price: '$33', prepMins: 5 },
+        { id: 'taikoo-coffee', name: '太古坊凍美式咖啡（自取）', url: 'https://www.mykeeta.com/', price: '$26', prepMins: 4 },
+        { id: 'croissant-set', name: '火腿芝士牛角包早餐', url: 'https://www.foodpanda.hk/', price: '$38', prepMins: 6 },
+        { id: 'tw-bento', name: '太古坊台灣便當 / 飯糰餐', url: 'https://www.openrice.com/zh/hongkong', price: '$45', prepMins: 8 }
+      ];
+
+      var DEFAULT_STATE = {
+        theme: 'dark',
+        activeTab: 'commute',
+        simMode: 'auto',
+        calcMode: 'depart',
+        departPreset: 'now',
+        customDepart: '',
+        meetingPreset: 'slot0',
+        meetingTime: '',
+        officeBuffer: 10,
+        ytEnabled: true,
+        ytMins: 5,
+        walkToStop: 4,
+        walkToOffice: 7,
+        ride5R: 14,
+        ride86: 12,
+        mtrNtkToQb: 18,
+        mtrKlbToQb: 20,
+        fare5R: 8.1,
+        fare86: 7.1,
+        fareMtr5R: 10.3,
+        fareMtr86: 10.3,
+        addons: {
+          breakfast: false,
+          coffee: false,
+          store: false
+        },
+        selectedRoute: '5R',
+        manualRoutePinned: false,
+        orderedBreakfastId: '',
+        pickupDateKey: '',
+        pickupMcd: '',
+        pickupFp: '',
+        platforms: JSON.parse(JSON.stringify(DEFAULT_PLATFORMS)),
+        mealSets: JSON.parse(JSON.stringify(DEFAULT_MEAL_SETS)),
+        kmb5RStopId: '',
+        kmb5RBound: 'outbound',
+        gmb86Meta: {
+          routeId: 2004791,
+          routeSeq: 1,
+          stopSeq: 1,
+          stopId: '',
+          stopName: '天璽．海 (承豐道)'
+        }
+      };
+
+      function loadState() {
+        var merged = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        try {
+          var raw = safeGetItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              Object.keys(merged).forEach(function (k) {
+                if (Object.prototype.hasOwnProperty.call(parsed, k)) {
+                  if (k === 'addons' && parsed.addons) {
+                    merged.addons = Object.assign({}, merged.addons, parsed.addons);
+                  } else if (k === 'gmb86Meta' && parsed.gmb86Meta) {
+                    merged.gmb86Meta = Object.assign({}, merged.gmb86Meta, parsed.gmb86Meta);
+                  } else if (k === 'platforms' && Array.isArray(parsed.platforms) && parsed.platforms.length > 0) {
+                    merged.platforms = parsed.platforms;
+                  } else if (k === 'mealSets' && Array.isArray(parsed.mealSets)) {
+                    merged.mealSets = parsed.mealSets;
+                  } else {
+                    merged[k] = parsed[k];
+                  }
+                }
+              });
+              if (!Object.prototype.hasOwnProperty.call(parsed, 'ytMins') && Object.prototype.hasOwnProperty.call(parsed, 'ytBuffer')) {
+                merged.ytMins = parsed.ytBuffer ? 5 : 0;
+              }
+              if (!Object.prototype.hasOwnProperty.call(parsed, 'ytEnabled')) {
+                merged.ytEnabled = Number(merged.ytMins) > 0;
+              }
+              var todayKey = new Date().toISOString().slice(0, 10);
+              if (merged.pickupDateKey && merged.pickupDateKey !== todayKey) {
+                merged.pickupMcd = '';
+                merged.pickupFp = '';
+                merged.pickupDateKey = todayKey;
+              }
+            }
+          }
+        } catch (e) {
+          /* Fallback to defaults */
+        }
+        return merged;
+      }
+
+      function getEffectiveYtMins() {
+        if (state.ytEnabled === false) return 0;
+        return Math.max(0, isNaN(Number(state.ytMins)) ? 5 : Number(state.ytMins));
+      }
+
+      var state = loadState();
+      function saveState() {
+        safeSetItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      /* Live Runtime API Cache */
+      var apiCache = {
+        '5R': { status: 'loading', arrivals: [], error: '', updatedAt: null, diag: '初始化中' },
+        '86': { status: 'loading', arrivals: [], error: '', updatedAt: null, diag: '初始化中' }
+      };
+
+      var retrySecondsLeft = 30;
+      var isFetching = false;
+      var isEditingPlatforms = false;
+      var isAddingMeal = false;
+
+      function normalizeExternalUrl(rawUrl) {
+        var trimmed = String(rawUrl || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getUrlHostLabel(url) {
+        try {
+          var u = new URL(normalizeExternalUrl(url));
+          return u.hostname.replace(/^www\./i, '');
+        } catch (e) {
+          return '自訂網址';
+        }
+      }
+
+      /* Time Helpers */
+      function getEffectiveNow() {
+        var now = new Date();
+        if (state.simMode === 'morning') {
+          return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 45, 0, 0);
+        }
+        if (state.simMode === 'late') {
+          return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 55, 0, 0);
+        }
+        return now;
+      }
+
+      function isOutOfService(effNow) {
+        if (state.simMode === 'late') return true;
+        var mins = effNow.getHours() * 60 + effNow.getMinutes();
+        return mins < (5 * 60 + 30) || mins >= (23 * 60 + 45);
+      }
+
+      function formatHHMM(dateObj) {
+        if (!dateObj || isNaN(dateObj.getTime())) return '--:--';
+        var h = String(dateObj.getHours()).padStart(2, '0');
+        var m = String(dateObj.getMinutes()).padStart(2, '0');
+        return h + ':' + m;
+      }
+
+      /* Parse HH:MM strictly >= refDate */
+      function parseFutureHHMM(hhmm, refDate) {
+        if (!hhmm || hhmm.indexOf(':') === -1) return new Date(refDate.getTime());
+        var parts = String(hhmm).split(':');
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return new Date(refDate.getTime());
+        var candidate = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), h, m, 0, 0);
+        if (candidate.getTime() < refDate.getTime() - 59000) {
+          candidate.setDate(candidate.getDate() + 1);
+        }
+        return candidate;
+      }
+
+      /* Generate 3 Upcoming 15-Minute Rounded Departure Slots Strictly After effNow */
+      function getDynamicDepartSlots(effNow) {
+        var base = new Date(effNow.getFullYear(), effNow.getMonth(), effNow.getDate(), effNow.getHours(), effNow.getMinutes(), 0, 0);
+        var rem = base.getMinutes() % 15;
+        var addMins = rem === 0 ? 15 : (15 - rem);
+        var first = new Date(base.getTime() + addMins * 60000);
+        return [
+          formatHHMM(first),
+          formatHHMM(new Date(first.getTime() + 15 * 60000)),
+          formatHHMM(new Date(first.getTime() + 30 * 60000))
+        ];
+      }
+
+      /* Generate 3 Upcoming 30-Minute Rounded Meeting Slots Strictly After effNow + 45 Mins */
+      function getDynamicMeetingSlots(effNow) {
+        var earliest = new Date(effNow.getFullYear(), effNow.getMonth(), effNow.getDate(), effNow.getHours(), effNow.getMinutes() + 45, 0, 0);
+        var rem = earliest.getMinutes() % 30;
+        var addMins = rem === 0 ? 0 : (30 - rem);
+        var first = new Date(earliest.getTime() + addMins * 60000);
+        return [
+          formatHHMM(first),
+          formatHHMM(new Date(first.getTime() + 30 * 60000)),
+          formatHHMM(new Date(first.getTime() + 60 * 60000))
+        ];
+      }
+
+      /* Resolve Active Departure Date (Guaranteed >= effNow) */
+      function getResolvedLeaveDate(effNow, departSlots) {
+        if (state.departPreset === 'now') {
+          return new Date(effNow.getTime());
+        }
+        if (state.departPreset === 'custom') {
+          if (!state.customDepart) return new Date(effNow.getTime());
+          var cust = parseFutureHHMM(state.customDepart, effNow);
+          return cust.getTime() < effNow.getTime() ? new Date(effNow.getTime()) : cust;
+        }
+        if (departSlots.indexOf(state.departPreset) !== -1) {
+          return parseFutureHHMM(state.departPreset, effNow);
+        }
+        state.departPreset = 'now';
+        return new Date(effNow.getTime());
+      }
+
+      /* Resolve Active Meeting Date (Guaranteed >= effNow + 45m) */
+      function getResolvedMeetingDate(effNow, meetingSlots) {
+        var minFuture = new Date(effNow.getTime() + 45 * 60000);
+        if (state.meetingPreset === 'custom') {
+          if (!state.meetingTime) return parseFutureHHMM(meetingSlots[0], effNow);
+          var cust = parseFutureHHMM(state.meetingTime, effNow);
+          if (cust.getTime() < effNow.getTime()) {
+            return parseFutureHHMM(meetingSlots[0], effNow);
+          }
+          return cust;
+        }
+        if (state.meetingPreset === 'slot0' || state.meetingPreset === 'slot1' || state.meetingPreset === 'slot2') {
+          var idx = parseInt(state.meetingPreset.replace('slot', ''), 10) || 0;
+          return parseFutureHHMM(meetingSlots[idx] || meetingSlots[0], effNow);
+        }
+        if (meetingSlots.indexOf(state.meetingPreset) !== -1) {
+          return parseFutureHHMM(state.meetingPreset, effNow);
+        }
+        state.meetingPreset = 'slot0';
+        var fallback = parseFutureHHMM(meetingSlots[0], effNow);
+        return fallback.getTime() < minFuture.getTime() ? minFuture : fallback;
+      }
+
+      function getAddonMinutes() {
+        var total = 0;
+        if (state.addons.breakfast) total += 6;
+        if (state.addons.coffee) total += 4;
+        if (state.addons.store) total += 3;
+        return total;
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2200);
+      }
+
+      /* Fetch with Timeout */
+      function fetchJson(url, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = setTimeout(function () {
+            if (ctrl) ctrl.abort();
+            reject(new Error('請求逾時'));
+          }, timeoutMs || 8000);
+
+          fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+            .then(function (res) {
+              clearTimeout(timer);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(resolve)
+            .catch(function (err) {
+              clearTimeout(timer);
+              reject(err);
+            });
+        });
+      }
+
+      /* KMB 5R Stop Calibration (KA101 / seq 3 towards Ngau Tau Kok, excluding KA560) */
+      function calibrateKmb5R() {
+        if (state.kmb5RStopId && state.kmb5RStopId !== EXCLUDED_KMB_5R_RETURN_STOP) {
+          return Promise.resolve(state.kmb5RStopId);
+        }
+        return Promise.all([
+          fetchJson('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/5R/outbound/1', 6000).catch(function () { return null; }),
+          fetchJson('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/5R/inbound/1', 6000).catch(function () { return null; })
+        ]).then(function (results) {
+          var bounds = ['outbound', 'inbound'];
+          for (var b = 0; b < results.length; b++) {
+            var payload = results[b];
+            if (payload && Array.isArray(payload.data)) {
+              for (var i = 0; i < payload.data.length; i++) {
+                var row = payload.data[i];
+                if (Number(row.seq) === 3 && row.stop && row.stop !== EXCLUDED_KMB_5R_RETURN_STOP) {
+                  state.kmb5RStopId = row.stop;
+                  state.kmb5RBound = bounds[b];
+                  saveState();
+                  return row.stop;
+                }
+              }
+            }
+          }
+          return '';
+        });
+      }
+
+      /* Sync KMB 5R Real-Time ETA */
+      function syncKmb5R() {
+        return calibrateKmb5R().then(function (stopId) {
+          var tasks = [
+            fetchJson('https://data.etabus.gov.hk/v1/transport/kmb/route-eta/5R/1', 7500).catch(function (e) { return { _err: e }; })
+          ];
+          if (stopId) {
+            tasks.push(
+              fetchJson('https://data.etabus.gov.hk/v1/transport/kmb/eta/' + encodeURIComponent(stopId) + '/5R/1', 7500).catch(function (e) { return { _err: e }; })
+            );
+          }
+          return Promise.all(tasks).then(function (resList) {
+            var collected = [];
+            var hadNetworkSuccess = false;
+
+            resList.forEach(function (res) {
+              if (res && !res._err && Array.isArray(res.data)) {
+                hadNetworkSuccess = true;
+                res.data.forEach(function (item) {
+                  if (!item || !item.eta) return;
+                  if (item.stop && item.stop === EXCLUDED_KMB_5R_RETURN_STOP) return;
+                  if (item.seq !== undefined && Number(item.seq) !== 3) return;
+                  var t = new Date(item.eta);
+                  if (isNaN(t.getTime())) return;
+                  var rmk = (item.rmk_tc || '').trim();
+                  collected.push({
+                    time: t,
+                    remark: rmk || '實時 GPS'
+                  });
+                });
+              }
+            });
+
+            collected.sort(function (a, b) { return a.time.getTime() - b.time.getTime(); });
+            var deduped = [];
+            collected.forEach(function (entry) {
+              if (deduped.length === 0 || Math.abs(entry.time.getTime() - deduped[deduped.length - 1].time.getTime()) > 45000) {
+                deduped.push(entry);
+              }
+            });
+
+            if (!hadNetworkSuccess && deduped.length === 0) {
+              apiCache['5R'] = {
+                status: 'error',
+                arrivals: [],
+                error: '九巴 API 連線失敗',
+                updatedAt: new Date(),
+                diag: 'KMB 5R 連線失敗 (stopId=' + (stopId || '未解析') + ')'
+              };
+            } else {
+              apiCache['5R'] = {
+                status: 'ok',
+                arrivals: deduped,
+                error: '',
+                updatedAt: new Date(),
+                diag: 'KMB 5R seq=3 stop=' + (stopId || 'route-eta') + ' · 取得 ' + deduped.length + ' 班'
+              };
+            }
+          });
+        });
+      }
+
+      /* Resolve & Sync Kowloon GMB 86 Real-Time ETA */
+      function resolveGmb86Meta() {
+        if (state.gmb86Meta && state.gmb86Meta.stopId) {
+          return Promise.resolve(state.gmb86Meta);
+        }
+        return fetchJson('https://data.etagmb.gov.hk/route/KLN/86', 6500)
+          .then(function (routePayload) {
+            var routeId = 2004791;
+            if (routePayload && Array.isArray(routePayload.data) && routePayload.data.length > 0) {
+              routeId = routePayload.data[0].route_id || routeId;
+            }
+            return Promise.all([
+              fetchJson('https://data.etagmb.gov.hk/route-stop/' + routeId + '/1', 6500).catch(function () { return null; }),
+              fetchJson('https://data.etagmb.gov.hk/route-stop/' + routeId + '/2', 6500).catch(function () { return null; })
+            ]).then(function (seqRes) {
+              for (var s = 0; s < seqRes.length; s++) {
+                var rSeq = s + 1;
+                var list = seqRes[s] && seqRes[s].data && seqRes[s].data.route_stops;
+                if (Array.isArray(list)) {
+                  for (var i = 0; i < list.length; i++) {
+                    var st = list[i];
+                    var nameTc = st.name_tc || '';
+                    if (nameTc.indexOf('天璽') !== -1 || nameTc.indexOf('承豐道') !== -1) {
+                      state.gmb86Meta = {
+                        routeId: routeId,
+                        routeSeq: rSeq,
+                        stopSeq: st.stop_seq || (i + 1),
+                        stopId: st.stop_id || '',
+                        stopName: nameTc || '天璽．海 (承豐道)'
+                      };
+                      saveState();
+                      return state.gmb86Meta;
+                    }
+                  }
+                }
+              }
+              state.gmb86Meta.routeId = routeId;
+              return state.gmb86Meta;
+            });
+          })
+          .catch(function () {
+            return state.gmb86Meta;
+          });
+      }
+
+      function syncGmb86() {
+        return resolveGmb86Meta().then(function (meta) {
+          var rId = meta.routeId || 2004791;
+          var rSeq = meta.routeSeq || 1;
+          var sSeq = meta.stopSeq || 1;
+          var tasks = [
+            fetchJson('https://data.etagmb.gov.hk/eta/route-stop/' + rId + '/' + rSeq + '/' + sSeq, 7500).catch(function (e) { return { _err: e }; })
+          ];
+          if (meta.stopId) {
+            tasks.push(
+              fetchJson('https://data.etagmb.gov.hk/eta/stop/' + meta.stopId, 7500).catch(function (e) { return { _err: e }; })
+            );
+          }
+
+          return Promise.all(tasks).then(function (resList) {
+            var collected = [];
+            var hadSuccess = false;
+
+            resList.forEach(function (res) {
+              if (!res || res._err || !res.data) return;
+              hadSuccess = true;
+              var etaBlocks = [];
+              if (Array.isArray(res.data.eta)) {
+                etaBlocks = res.data.eta;
+              } else if (Array.isArray(res.data)) {
+                res.data.forEach(function (routeEntry) {
+                  if (routeEntry && Number(routeEntry.route_id) === Number(rId) && Array.isArray(routeEntry.eta)) {
+                    etaBlocks = etaBlocks.concat(routeEntry.eta);
+                  }
+                });
+              }
+
+              etaBlocks.forEach(function (item) {
+                if (!item || !item.timestamp) return;
+                var t = new Date(item.timestamp);
+                if (isNaN(t.getTime())) return;
+                var rmk = (item.remarks_tc || '').trim();
+                collected.push({
+                  time: t,
+                  remark: rmk || '實時 GPS'
+                });
+              });
+            });
+
+            collected.sort(function (a, b) { return a.time.getTime() - b.time.getTime(); });
+            var deduped = [];
+            collected.forEach(function (entry) {
+              if (deduped.length === 0 || Math.abs(entry.time.getTime() - deduped[deduped.length - 1].time.getTime()) > 45000) {
+                deduped.push(entry);
+              }
+            });
+
+            if (!hadSuccess && deduped.length === 0) {
+              apiCache['86'] = {
+                status: 'error',
+                arrivals: [],
+                error: '小巴 API 連線失敗',
+                updatedAt: new Date(),
+                diag: 'GMB 86 連線失敗 (routeId=' + rId + ', stopId=' + (meta.stopId || '無') + ')'
+              };
+            } else {
+              apiCache['86'] = {
+                status: 'ok',
+                arrivals: deduped,
+                error: '',
+                updatedAt: new Date(),
+                diag: 'GMB 86 route=' + rId + ' seq=' + rSeq + '/' + sSeq + ' stop=' + (meta.stopId || '-') + ' · 取得 ' + deduped.length + ' 班'
+              };
+            }
+          });
+        });
+      }
+
+      function refreshAllApis(manual) {
+        if (isFetching) return;
+        isFetching = true;
+        if (manual) showToast('正在同步九巴 5R 及小巴 86 實時數據...');
+        renderAll();
+
+        Promise.all([syncKmb5R(), syncGmb86()]).then(function () {
+          isFetching = false;
+          var hasErr = apiCache['5R'].status === 'error' || apiCache['86'].status === 'error';
+          retrySecondsLeft = hasErr ? 10 : 30;
+          renderAll();
+          if (manual) showToast('實時 API 已更新');
+        });
+      }
+
+      /* Route Evaluation & Walk-Time Feasibility Tiering */
+      function evaluateRoute(routeKey, effNow, offService, resolvedLeaveDate) {
+        var walkStop = Math.max(1, Number(state.walkToStop) || 4);
+        var walkOffice = Math.max(1, Number(state.walkToOffice) || 7);
+        var addonMins = offService ? 0 : getAddonMinutes();
+        var ytMins = getEffectiveYtMins();
+        var transferWalk = routeKey === '5R' ? 2.5 : 3;
+        var rideMins = routeKey === '5R' ? (Number(state.ride5R) || 14) : (Number(state.ride86) || 12);
+        var mtrMins = routeKey === '5R' ? (Number(state.mtrNtkToQb) || 18) : (Number(state.mtrKlbToQb) || 20);
+        var singleFare = routeKey === '5R' ? (Number(state.fare5R) || 8.1) : (Number(state.fare86) || 7.1);
+        var mtrFare = routeKey === '5R' ? (Number(state.fareMtr5R) || 10.3) : (Number(state.fareMtr86) || 10.3);
+
+        var cache = apiCache[routeKey];
+        if (offService) {
+          return {
+            routeKey: routeKey,
+            stateType: 'off_service',
+            hasValid: false,
+            singleFare: singleFare,
+            totalFare: singleFare + mtrFare,
+            transferWalk: transferWalk
+          };
+        }
+
+        if (cache.status === 'loading' && cache.arrivals.length === 0) {
+          return {
+            routeKey: routeKey,
+            stateType: 'loading',
+            hasValid: false,
+            singleFare: singleFare,
+            totalFare: singleFare + mtrFare,
+            transferWalk: transferWalk
+          };
+        }
+
+        /* Earliest time user can reach the stop (strictly home-to-stop walking time) */
+        var baseLeave = resolvedLeaveDate && resolvedLeaveDate.getTime() >= effNow.getTime() ? resolvedLeaveDate : effNow;
+        var minWalkRequired = walkStop;
+        var reachStopTime = new Date(baseLeave.getTime() + minWalkRequired * 60000);
+
+        /* Filter future arrivals strictly >= effNow */
+        var futureArrivals = cache.arrivals.filter(function (a) {
+          return a.time.getTime() >= effNow.getTime() - 30000;
+        });
+
+        var missedArrival = null;
+        var catchableList = [];
+
+        futureArrivals.forEach(function (a) {
+          var minsFromNow = Math.round((a.time.getTime() - effNow.getTime()) / 60000);
+          if (a.time.getTime() < reachStopTime.getTime()) {
+            if (!missedArrival) {
+              missedArrival = {
+                time: a.time,
+                minsFromNow: Math.max(0, minsFromNow),
+                remark: a.remark
+              };
+            }
+          } else {
+            catchableList.push({
+              time: a.time,
+              minsFromNow: Math.max(0, minsFromNow),
+              remark: a.remark
+            });
+          }
+        });
+
+        if (catchableList.length === 0) {
+          return {
+            routeKey: routeKey,
+            stateType: cache.status === 'error' ? 'error' : 'no_eta',
+            hasValid: false,
+            missedArrival: missedArrival,
+            singleFare: singleFare,
+            totalFare: singleFare + mtrFare,
+            transferWalk: transferWalk,
+            minWalkRequired: minWalkRequired
+          };
+        }
+
+        var primary = catchableList[0];
+        /* En-route add-on wait times (breakfast/coffee/store) added AFTER alighting at Quarry Bay */
+        var postBoardMins = Math.round(rideMins + transferWalk + mtrMins + ytMins + walkOffice + addonMins);
+        var arriveOfficeTime = new Date(primary.time.getTime() + postBoardMins * 60000);
+
+        return {
+          routeKey: routeKey,
+          stateType: 'ok',
+          hasValid: true,
+          primary: primary,
+          next1: catchableList[1] || null,
+          next2: catchableList[2] || null,
+          missedArrival: missedArrival,
+          arriveOfficeTime: arriveOfficeTime,
+          postBoardMins: postBoardMins,
+          walkStop: walkStop,
+          walkOffice: walkOffice,
+          ytMins: ytMins,
+          addonMins: addonMins,
+          transferWalk: transferWalk,
+          minWalkRequired: minWalkRequired,
+          singleFare: singleFare,
+          totalFare: singleFare + mtrFare
+        };
+      }
+
+      /* Render Route Card HTML */
+      function buildRouteCardHtml(ev, fastestKey, isManualOverride) {
+        var is5R = ev.routeKey === '5R';
+        var opClass = is5R ? 'op-kmb' : 'op-gmb';
+        var opLabel = is5R ? '九巴' : '小巴';
+        var routeNum = is5R ? '5R' : '86';
+        var descText = is5R
+          ? '承豐道 天璽．海 (KA101) → 牛頭角站（轉乘 ' + ev.transferWalk + ' 分）→ 港鐵往鰂魚涌'
+          : '天璽．海 (承豐道) → 九龍灣站（轉乘 ' + ev.transferWalk + ' 分）→ 港鐵往鰂魚涌';
+        var isSelected = state.selectedRoute === ev.routeKey;
+        var isFastest = ev.hasValid && fastestKey === ev.routeKey;
+
+        var statusBadge = '';
+        if (ev.stateType === 'ok') {
+          statusBadge = '<span class="tag-pill tag-green">趕得切 · 實時 API</span>';
+        } else if (ev.stateType === 'off_service') {
+          statusBadge = '<span class="tag-pill tag-red">已收車</span>';
+        } else if (ev.stateType === 'loading') {
+          statusBadge = '<span class="tag-pill tag-blue">同步中...</span>';
+        } else if (ev.stateType === 'error') {
+          statusBadge = '<span class="tag-pill tag-red">API 無法取得</span>';
+        } else {
+          statusBadge = '<span class="tag-pill">無實時班次</span>';
+        }
+
+        var roleBadges = '';
+        if (isFastest && !isManualOverride) {
+          roleBadges = '<span class="tag-pill tag-gold">最快首選 · 自動置頂</span>';
+        } else {
+          if (isFastest) {
+            roleBadges += '<span class="tag-pill tag-gold">最快首選</span>';
+          }
+          if (isSelected && isManualOverride) {
+            roleBadges += '<span class="tag-pill tag-blue">手動已選 · 早餐連動</span>' +
+              '<button type="button" class="refresh-now-btn reset-pin-btn" style="padding: 1px 7px; font-size: 10px; border-color: var(--gold); color: var(--gold);">恢復最快置頂</button>';
+          } else if (isSelected) {
+            roleBadges += '<span class="tag-pill tag-gold">早餐連動</span>';
+          }
+        }
+
+        var fareHtml =
+          '<div class="fare-row">' +
+            '<span class="tag-pill">車費 $' + ev.singleFare.toFixed(1) + '</span>' +
+            '<span class="tag-pill">連港鐵總計 $' + ev.totalFare.toFixed(1) + '</span>' +
+          '</div>';
+
+        var rightHtml = '';
+        if (ev.stateType === 'ok') {
+          rightHtml =
+            '<div class="boarding-big">' + formatHHMM(ev.primary.time) + ' 上車 <span class="wait-highlight">（等 ' + ev.primary.minsFromNow + ' 分）</span></div>' +
+            '<div class="arrive-big">' + formatHHMM(ev.arriveOfficeTime) + ' <span class="arrive-sub">到公司</span></div>';
+        } else if (ev.stateType === 'off_service') {
+          rightHtml = '<div class="boarding-big" style="color: var(--red);">已收車</div>';
+        } else if (ev.stateType === 'loading') {
+          rightHtml = '<div class="boarding-big" style="color: var(--blue);">讀取中...</div>';
+        } else {
+          rightHtml = '<div class="boarding-big" style="color: var(--muted);">無實時班次</div>';
+        }
+
+        var missedHtml = '';
+        if (ev.missedArrival) {
+          missedHtml =
+            '<div class="missed-strip">' +
+              '太近趕唔切（' + formatHHMM(ev.missedArrival.time) + ' · 剩 ' + ev.missedArrival.minsFromNow + ' 分 &lt; 步行 ' + ev.minWalkRequired + ' 分）· 已自動順延' +
+            '</div>';
+        }
+
+        var subBoxHtml = '';
+        if (ev.stateType === 'ok') {
+          var next1Line = ev.next1
+            ? '<div class="next-eta-line"><span style="color: var(--muted);">下一班（API）：</span><span style="font-weight: 800;">' + formatHHMM(ev.next1.time) + '（等 ' + ev.next1.minsFromNow + ' 分 · ' + ev.next1.remark + '）</span></div>'
+            : '<div class="next-eta-line"><span style="color: var(--muted);">下一班（API）：</span><span style="color: var(--muted);">API 暫無後續班次</span></div>';
+          var next2Line = ev.next2
+            ? '<div class="next-eta-line"><span style="color: var(--muted);">再下一班（API）：</span><span style="font-weight: 700;">' + formatHHMM(ev.next2.time) + '（等 ' + ev.next2.minsFromNow + ' 分 · ' + ev.next2.remark + '）</span></div>'
+            : '';
+
+          subBoxHtml =
+            '<div class="next-eta-box">' + next1Line + next2Line + '</div>' +
+            '<div class="breakdown-line">' +
+              '<span>本班備註：' + ev.primary.remark + '</span>' +
+              '<span>步行 ' + ev.walkStop + 'm + 油塘 ' + ev.ytMins + 'm + 出站 ' + ev.walkOffice + 'm' + (ev.addonMins > 0 ? ' + 順路 ' + ev.addonMins + 'm' : '') + '</span>' +
+            '</div>';
+        } else if (ev.stateType === 'off_service') {
+          subBoxHtml =
+            '<div class="next-eta-box">' +
+              '<div style="color: var(--muted);">現時已收車（非服務時段），無實時班次。</div>' +
+            '</div>';
+        } else if (ev.stateType === 'error') {
+          subBoxHtml =
+            '<div class="next-eta-box" style="flex-direction: row; align-items: center; justify-content: space-between;">' +
+              '<span style="color: var(--red);">公開數據 API 連線失敗（不使用推算數據）。</span>' +
+              '<button type="button" class="refresh-now-btn route-retry-btn" style="border-color: var(--red); color: var(--red);">重試</button>' +
+            '</div>';
+        } else {
+          subBoxHtml =
+            '<div class="next-eta-box">' +
+              '<div style="color: var(--muted);">公開數據 API 暫無此路線實時到站紀錄（不使用推算數據）。</div>' +
+            '</div>';
+        }
+
+        return (
+          '<article class="card route-card ' + (isSelected ? 'route-selected' : '') + '" data-route="' + ev.routeKey + '">' +
+            '<div class="route-split">' +
+              '<div class="route-left">' +
+                '<div class="badge-row">' +
+                  '<span class="op-badge ' + opClass + '">' + opLabel + '</span>' +
+                  '<span class="route-num">' + routeNum + '</span>' +
+                  statusBadge +
+                  roleBadges +
+                '</div>' +
+                fareHtml +
+                '<p class="route-desc">' + descText + '</p>' +
+              '</div>' +
+              '<div class="route-right">' + rightHtml + '</div>' +
+            '</div>' +
+            missedHtml +
+            subBoxHtml +
+          '</article>'
+        );
+      }
+
+      /* Main Render Function */
+      function renderAll() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        var themeBtn = document.getElementById('btn-theme');
+        if (themeBtn) themeBtn.textContent = state.theme === 'dark' ? '淺色' : '深色';
+
+        var effNow = getEffectiveNow();
+        var offService = isOutOfService(effNow);
+
+        var clockEl = document.getElementById('live-clock');
+        if (clockEl) clockEl.textContent = formatHHMM(effNow);
+
+        /* Bottom Nav & Tab Panels */
+        var navBtns = document.querySelectorAll('.nav-tab-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].classList.toggle('active', navBtns[i].getAttribute('data-tab') === state.activeTab);
+        }
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var p = 0; p < panels.length; p++) {
+          panels[p].classList.toggle('active', panels[p].id === 'tab-' + state.activeTab);
+        }
+
+        /* Compute Dynamic Future-Only Time Slots */
+        var departSlots = getDynamicDepartSlots(effNow);
+        var meetingSlots = getDynamicMeetingSlots(effNow);
+        var resolvedLeaveDate = getResolvedLeaveDate(effNow, departSlots);
+        var resolvedMeetingDate = getResolvedMeetingDate(effNow, meetingSlots);
+
+        /* Evaluate Routes */
+        var ev5R = evaluateRoute('5R', effNow, offService, resolvedLeaveDate);
+        var ev86 = evaluateRoute('86', effNow, offService, resolvedLeaveDate);
+        var anyValid = !offService && (ev5R.hasValid || ev86.hasValid);
+
+        var fastestKey = '';
+        if (ev5R.hasValid && ev86.hasValid) {
+          fastestKey = ev5R.arriveOfficeTime.getTime() <= ev86.arriveOfficeTime.getTime() ? '5R' : '86';
+        } else if (ev5R.hasValid) {
+          fastestKey = '5R';
+        } else if (ev86.hasValid) {
+          fastestKey = '86';
+        }
+
+        /* Auto-pin fastest route by default unless user manually tapped another valid route */
+        if (anyValid) {
+          if (!state.manualRoutePinned && fastestKey) {
+            state.selectedRoute = fastestKey;
+          } else if (state.selectedRoute === '5R' && !ev5R.hasValid && ev86.hasValid) {
+            state.selectedRoute = '86';
+            state.manualRoutePinned = false;
+          } else if (state.selectedRoute === '86' && !ev86.hasValid && ev5R.hasValid) {
+            state.selectedRoute = '5R';
+            state.manualRoutePinned = false;
+          } else if (fastestKey && state.selectedRoute === fastestKey) {
+            state.manualRoutePinned = false;
+          }
+        } else {
+          state.manualRoutePinned = false;
+        }
+
+        var isManualOverride = !!(anyValid && state.manualRoutePinned && fastestKey && state.selectedRoute !== fastestKey);
+
+        /* Mode & Dynamic Future Presets UI */
+        var isDepart = state.calcMode === 'depart';
+        document.getElementById('btn-mode-depart').classList.toggle('active', isDepart);
+        document.getElementById('btn-mode-meeting').classList.toggle('active', !isDepart);
+        document.getElementById('depart-presets-box').classList.toggle('hidden', !isDepart);
+        document.getElementById('meeting-presets-box').classList.toggle('hidden', isDepart);
+
+        /* Render Dynamic Future Departure Pills */
+        var dGrid = document.getElementById('depart-presets-grid');
+        var dItems = [{ val: 'now', label: '即時' }]
+          .concat(departSlots.map(function (s) { return { val: s, label: s }; }))
+          .concat([{ val: 'custom', label: '自訂' }]);
+        dGrid.innerHTML = dItems.map(function (item) {
+          var isAct = state.departPreset === item.val;
+          return '<button type="button" class="pill-btn depart-preset ' + (isAct ? 'active' : '') + '" data-preset="' + item.val + '">' + item.label + '</button>';
+        }).join('');
+
+        var dBtns = dGrid.querySelectorAll('.depart-preset');
+        for (var dp = 0; dp < dBtns.length; dp++) {
+          dBtns[dp].addEventListener('click', function () {
+            var val = this.getAttribute('data-preset') || 'now';
+            state.departPreset = val;
+            if (val === 'custom' && !state.customDepart) {
+              state.customDepart = departSlots[0];
+              document.getElementById('input-custom-depart').value = state.customDepart;
+            }
+            saveState();
+            renderAll();
+          });
+        }
+        document.getElementById('custom-depart-row').classList.toggle('hidden', state.departPreset !== 'custom');
+
+        /* Render Dynamic Future Meeting Pills */
+        var mGrid = document.getElementById('meeting-presets-grid');
+        var mItems = meetingSlots.map(function (s, idx) {
+          return { val: 'slot' + idx, label: s, timeStr: s };
+        }).concat([{ val: 'custom', label: '自訂', timeStr: '' }]);
+        mGrid.innerHTML = mItems.map(function (item) {
+          var isAct = state.meetingPreset === item.val;
+          return '<button type="button" class="pill-btn meeting-preset ' + (isAct ? 'active' : '') + '" data-mpreset="' + item.val + '" data-mtime="' + item.timeStr + '">' + item.label + '</button>';
+        }).join('');
+
+        var mBtns = mGrid.querySelectorAll('.meeting-preset');
+        for (var mp = 0; mp < mBtns.length; mp++) {
+          mBtns[mp].addEventListener('click', function () {
+            var val = this.getAttribute('data-mpreset') || 'slot0';
+            state.meetingPreset = val;
+            if (val === 'custom') {
+              if (!state.meetingTime || parseFutureHHMM(state.meetingTime, effNow).getTime() < effNow.getTime()) {
+                state.meetingTime = meetingSlots[0];
+              }
+              document.getElementById('input-meeting-time').value = state.meetingTime;
+            }
+            saveState();
+            renderAll();
+          });
+        }
+        document.getElementById('custom-meeting-row').classList.toggle('hidden', state.meetingPreset !== 'custom');
+
+        /* Interactive Yau Tong Toggle Pill in Commute Card */
+        var ytChip = document.getElementById('yt-status-chip');
+        var currentYtMins = getEffectiveYtMins();
+        var isYtActive = state.ytEnabled !== false && currentYtMins > 0;
+        if (ytChip) {
+          ytChip.setAttribute('aria-pressed', isYtActive ? 'true' : 'false');
+          if (isYtActive) {
+            ytChip.className = 'tag-pill tag-gold';
+            ytChip.textContent = '油塘轉車 +' + currentYtMins + 'm';
+          } else {
+            ytChip.className = 'tag-pill';
+            ytChip.textContent = '油塘轉車 +0m';
+          }
+        }
+
+        /* Summary Strip */
+        var walkStop = Math.max(1, Number(state.walkToStop) || 4);
+        var addonMins = anyValid ? getAddonMinutes() : 0;
+        var summaryEl = document.getElementById('summary-strip');
+        if (isDepart) {
+          var stopArrival = new Date(resolvedLeaveDate.getTime() + walkStop * 60000);
+          summaryEl.textContent =
+            '出門 ' + formatHHMM(resolvedLeaveDate) + ' → 抵站 ' + formatHHMM(stopArrival) +
+            '（步行 ' + walkStop + ' 分鐘' + (addonMins > 0 ? ' · 抵鰂魚涌後順路 +' + addonMins + ' 分' : '') + '）';
+        } else {
+          var buf = Math.max(0, Number(state.officeBuffer) || 0);
+          var targetArrival = new Date(resolvedMeetingDate.getTime() - buf * 60000);
+          var activeChoice = state.selectedRoute === '86' ? ev86 : ev5R;
+          var latestLeaveHint = '';
+          if (activeChoice && activeChoice.hasValid) {
+            var latestLeave = new Date(activeChoice.primary.time.getTime() - walkStop * 60000);
+            if (latestLeave.getTime() < effNow.getTime()) {
+              latestLeave = new Date(effNow.getTime());
+            }
+            latestLeaveHint = ' · 建議 ' + formatHHMM(latestLeave) + ' 出門';
+          }
+          summaryEl.textContent =
+            formatHHMM(resolvedMeetingDate) + ' 開會 → ' + formatHHMM(targetArrival) + ' 需到公司（緩衝 ' + buf + ' 分' + (addonMins > 0 ? ' + 順路 ' + addonMins + ' 分' : '') + '）' + latestLeaveHint;
+        }
+
+        /* Add-on Chips */
+        document.getElementById('addon-badge').textContent = '額外 +' + addonMins + ' 分鐘';
+        var addonBtns = document.querySelectorAll('.addon-btn');
+        for (var ab = 0; ab < addonBtns.length; ab++) {
+          var key = addonBtns[ab].getAttribute('data-addon');
+          addonBtns[ab].classList.toggle('active', anyValid && !!state.addons[key]);
+          addonBtns[ab].disabled = !anyValid;
+        }
+        document.getElementById('addon-locked-msg').classList.toggle('hidden', anyValid || isFetching);
+        document.getElementById('no-service-banner').classList.toggle('hidden', anyValid || isFetching);
+
+        /* API Countdown Bar (Placed Below Route Cards) */
+        var hasErr = apiCache['5R'].status === 'error' || apiCache['86'].status === 'error';
+        var apiDot = document.getElementById('api-dot');
+        var apiCd = document.getElementById('api-countdown');
+        if (apiDot) apiDot.classList.toggle('warn', hasErr || offService);
+        if (apiCd) {
+          apiCd.textContent = isFetching
+            ? '正在同步九巴 5R 及小巴 86 實時 API...'
+            : (hasErr ? 'API 連線異常 · ' + retrySecondsLeft + ' 秒後自動重試' : '下次自動更新：' + retrySecondsLeft + ' 秒後');
+        }
+
+        /* Render Route Cards (Top-Listed: Fastest Route Auto-Pinned to Top by Default) */
+        var orderedEvaluations = [ev5R, ev86];
+        if (anyValid) {
+          var topKey = isManualOverride ? state.selectedRoute : (fastestKey || state.selectedRoute);
+          if (topKey === '86') {
+            orderedEvaluations = [ev86, ev5R];
+          } else {
+            orderedEvaluations = [ev5R, ev86];
+          }
+        }
+        var container = document.getElementById('routes-container');
+        container.innerHTML = orderedEvaluations.map(function (ev) {
+          return buildRouteCardHtml(ev, fastestKey, isManualOverride);
+        }).join('');
+
+        /* Bind card click, reset-pin button & retry button */
+        var cards = container.querySelectorAll('.route-card');
+        for (var c = 0; c < cards.length; c++) {
+          cards[c].addEventListener('click', function (e) {
+            if (e.target && (e.target.classList.contains('route-retry-btn') || e.target.classList.contains('reset-pin-btn'))) return;
+            var clickedKey = this.getAttribute('data-route') || '5R';
+            state.selectedRoute = clickedKey;
+            if (fastestKey && clickedKey !== fastestKey) {
+              state.manualRoutePinned = true;
+              showToast('已手動鎖定 ' + clickedKey + ' 並連動早餐取餐時間');
+            } else {
+              state.manualRoutePinned = false;
+              showToast('已切回最快首選自動置頂');
+            }
+            saveState();
+            renderAll();
+          });
+        }
+        var resetPinBtns = container.querySelectorAll('.reset-pin-btn');
+        for (var rp = 0; rp < resetPinBtns.length; rp++) {
+          resetPinBtns[rp].addEventListener('click', function (e) {
+            e.stopPropagation();
+            state.manualRoutePinned = false;
+            if (fastestKey) state.selectedRoute = fastestKey;
+            saveState();
+            renderAll();
+            showToast('已恢復最快路線自動置頂');
+          });
+        }
+        var retryBtns = container.querySelectorAll('.route-retry-btn');
+        for (var rb = 0; rb < retryBtns.length; rb++) {
+          retryBtns[rb].addEventListener('click', function (e) {
+            e.stopPropagation();
+            refreshAllApis(true);
+          });
+        }
+
+        /* Breakfast Tab */
+        document.getElementById('bf-lock-banner').classList.toggle('hidden', anyValid);
+        var mcdPickupEl = document.getElementById('in-pickup-mcd');
+        var fpPickupEl = document.getElementById('in-pickup-fp');
+        if (mcdPickupEl && document.activeElement !== mcdPickupEl) {
+          mcdPickupEl.value = state.pickupMcd || '';
+        }
+        if (fpPickupEl && document.activeElement !== fpPickupEl) {
+          fpPickupEl.value = state.pickupFp || '';
+        }
+        var activeEv = state.selectedRoute === '86' ? ev86 : ev5R;
+        var pickupBadge = document.getElementById('bf-pickup-badge');
+        var mtrArr = null;
+        if (activeEv && activeEv.hasValid) {
+          /* Quarry Bay station arrival time (before post-station walking & add-on wait) */
+          mtrArr = new Date(activeEv.arriveOfficeTime.getTime() - ((Math.max(1, Number(state.walkToOffice) || 7)) + activeEv.addonMins) * 60000);
+          pickupBadge.textContent = '預計到站取餐 ' + formatHHMM(mtrArr);
+        } else {
+          pickupBadge.textContent = '預計取餐 --:--';
+        }
+
+        /* Render Quick Ordering Platforms */
+        var platforms = Array.isArray(state.platforms) ? state.platforms : DEFAULT_PLATFORMS;
+        var platGrid = document.getElementById('bf-platforms-grid');
+        platGrid.innerHTML = platforms.map(function (pl) {
+          var safeHref = escapeHtml(normalizeExternalUrl(pl.url) || 'https://www.google.com');
+          return (
+            '<a href="' + safeHref + '" target="_blank" rel="noopener noreferrer" class="sub-strip" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; text-decoration: none;">' +
+              '<span style="font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(pl.name) + '</span>' +
+              '<span style="font-size: 11px; font-weight: 800; color: var(--gold); flex-shrink: 0;">開啟 ↗</span>' +
+            '</a>'
+          );
+        }).join('');
+
+        var platEditBtn = document.getElementById('btn-toggle-platform-edit');
+        var platEditorBox = document.getElementById('bf-platform-editor');
+        platEditBtn.textContent = isEditingPlatforms ? '完成' : '編輯網址';
+        platEditorBox.classList.toggle('hidden', !isEditingPlatforms);
+        if (isEditingPlatforms) {
+          var platInputsEl = document.getElementById('bf-platform-inputs');
+          platInputsEl.innerHTML = platforms.map(function (pl, idx) {
+            return (
+              '<div style="display: flex; align-items: center; gap: 6px;">' +
+                '<span style="font-size: 11px; font-weight: 700; width: 92px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(pl.name) + '</span>' +
+                '<input type="url" inputmode="url" class="field-input plat-url-input" data-pidx="' + idx + '" value="' + escapeHtml(pl.url) + '" placeholder="https://..." style="padding: 5px 8px; font-size: 11.5px;" />' +
+              '</div>'
+            );
+          }).join('');
+
+          var pInputs = platInputsEl.querySelectorAll('.plat-url-input');
+          for (var pi = 0; pi < pInputs.length; pi++) {
+            pInputs[pi].addEventListener('change', function () {
+              var idx = parseInt(this.getAttribute('data-pidx'), 10);
+              var norm = normalizeExternalUrl(this.value);
+              if (norm && state.platforms[idx]) {
+                state.platforms[idx].url = norm;
+                this.value = norm;
+                saveState();
+                renderAll();
+                showToast('已更新 ' + state.platforms[idx].name + ' 網址');
+              }
+            });
+          }
+        }
+
+        /* Add Custom Meal Set Form Visibility & Platform Quick Fill */
+        var addMealBox = document.getElementById('bf-add-meal-box');
+        var toggleAddMealBtn = document.getElementById('btn-toggle-add-meal');
+        addMealBox.classList.toggle('hidden', !isAddingMeal);
+        toggleAddMealBtn.textContent = isAddingMeal ? '收起' : '+ 新增';
+        if (isAddingMeal) {
+          var qFill = document.getElementById('bf-quick-url-fill');
+          qFill.innerHTML = platforms.map(function (pl) {
+            return '<button type="button" class="tag-pill quick-fill-url-btn" data-qurl="' + escapeHtml(pl.url) + '" style="cursor: pointer;">填入 ' + escapeHtml(pl.name.split(' ')[0]) + '</button>';
+          }).join('');
+          var qBtns = qFill.querySelectorAll('.quick-fill-url-btn');
+          for (var qi = 0; qi < qBtns.length; qi++) {
+            qBtns[qi].addEventListener('click', function () {
+              document.getElementById('in-meal-url').value = this.getAttribute('data-qurl') || '';
+            });
+          }
+        }
+
+        /* Render Meal Set Shortcuts */
+        var mealSets = Array.isArray(state.mealSets) ? state.mealSets : [];
+        var bfList = document.getElementById('bf-menu-list');
+        if (mealSets.length === 0) {
+          bfList.innerHTML = '<div class="sub-strip" style="text-align: center; color: var(--muted); padding: 12px;">暫無自訂 Meal Set，點右上角「+ 新增」建立常吃早餐快捷鍵。</div>';
+        } else {
+          bfList.innerHTML = mealSets.map(function (item) {
+            var isOrdered = state.orderedBreakfastId === item.id;
+            var prep = Math.max(1, Number(item.prepMins) || 5);
+            var orderByText = mtrArr
+              ? '建議 ' + formatHHMM(new Date(mtrArr.getTime() - prep * 60000)) + ' 前落單'
+              : '無實時班次';
+            var safeUrl = escapeHtml(normalizeExternalUrl(item.url) || 'https://www.mcdonalds.com.hk/');
+            var hostLabel = escapeHtml(getUrlHostLabel(item.url));
+            var priceTag = item.price ? escapeHtml(item.price) + ' · ' : '';
+
+            return (
+              '<div class="sub-strip" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; ' + (isOrdered ? 'border-color: var(--gold);' : '') + '">' +
+                '<div style="min-width: 0; flex: 1;">' +
+                  '<div style="display: flex; align-items: center; gap: 5px; margin-bottom: 2px;">' +
+                    '<span style="font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(item.name) + '</span>' +
+                  '</div>' +
+                  '<div style="font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;">' +
+                    priceTag + '製作約 ' + prep + ' 分 · <span style="color: var(--gold); font-weight: 700;">' + orderByText + '</span>' +
+                  '</div>' +
+                  '<div style="font-size: 10px; color: var(--muted); margin-top: 1px;">' + hostLabel + '</div>' +
+                '</div>' +
+                '<div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">' +
+                  '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="pill-btn bf-order-link ' + (isOrdered ? 'active' : '') + '" data-bf="' + escapeHtml(item.id) + '" data-bfname="' + escapeHtml(item.name) + '" data-prep="' + prep + '" style="padding: 5px 10px; text-decoration: none;">' +
+                    (isOrdered ? '已開啟 ↗' : '一鍵落單 ↗') +
+                  '</a>' +
+                  '<button type="button" class="refresh-now-btn bf-del-btn" data-bfdel="' + escapeHtml(item.id) + '" aria-label="刪除快捷鍵" style="padding: 4px 7px; font-size: 12px; color: var(--muted);">×</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var bfLinks = bfList.querySelectorAll('.bf-order-link');
+        for (var b = 0; b < bfLinks.length; b++) {
+          bfLinks[b].addEventListener('click', function () {
+            var id = this.getAttribute('data-bf');
+            var mName = this.getAttribute('data-bfname') || '早餐';
+            var prep = parseInt(this.getAttribute('data-prep'), 10) || 5;
+            state.orderedBreakfastId = id;
+            saveState();
+            renderAll();
+            if (mtrArr) {
+              var latestOrd = formatHHMM(new Date(mtrArr.getTime() - prep * 60000));
+              showToast('已開啟「' + mName + '」（建議 ' + latestOrd + ' 前完成落單）');
+            } else {
+              showToast('已開啟「' + mName + '」落單頁面');
+            }
+          });
+        }
+
+        var delBtns = bfList.querySelectorAll('.bf-del-btn');
+        for (var dl = 0; dl < delBtns.length; dl++) {
+          delBtns[dl].addEventListener('click', function (e) {
+            e.stopPropagation();
+            var delId = this.getAttribute('data-bfdel');
+            state.mealSets = (state.mealSets || []).filter(function (m) { return m.id !== delId; });
+            if (state.orderedBreakfastId === delId) state.orderedBreakfastId = '';
+            saveState();
+            renderAll();
+            showToast('已刪除 Meal Set 快捷鍵');
+          });
+        }
+
+        /* Settings Tab */
+        var simBtns = document.querySelectorAll('.sim-btn');
+        for (var sb = 0; sb < simBtns.length; sb++) {
+          simBtns[sb].classList.toggle('active', simBtns[sb].getAttribute('data-sim') === state.simMode);
+        }
+        var simTag = document.getElementById('sim-status-tag');
+        if (offService) {
+          simTag.className = 'tag-pill tag-red';
+          simTag.textContent = '模擬已收車';
+        } else {
+          simTag.className = 'tag-pill tag-green';
+          simTag.textContent = '正常實時查詢';
+        }
+
+        var t5R = ((Number(state.fare5R) || 8.1) + (Number(state.fareMtr5R) || 10.3)).toFixed(1);
+        var t86 = ((Number(state.fare86) || 7.1) + (Number(state.fareMtr86) || 10.3)).toFixed(1);
+        document.getElementById('fare-total-preview').textContent = '5R 總車費：$' + t5R + ' ｜ 86 總車費：$' + t86;
+
+        document.getElementById('diag-box').innerHTML =
+          '<div>• ' + apiCache['5R'].diag + '</div>' +
+          '<div>• ' + apiCache['86'].diag + '</div>' +
+          '<div>• 油塘轉車緩衝：' + (isYtActive ? '已開啟 (+' + currentYtMins + ' 分鐘)' : '已關閉 (+0 分鐘，設定值 ' + Math.max(0, isNaN(Number(state.ytMins)) ? 5 : Number(state.ytMins)) + ' 分)') + '</div>' +
+          '<div>• 數據原則：100% 官方公開實時 API，無任何自動推算後備</div>';
+      }
+
+      /* Bind Static UI Events */
+      function initEvents() {
+        document.getElementById('yt-status-chip').addEventListener('click', function () {
+          var configured = Math.max(0, isNaN(Number(state.ytMins)) ? 5 : Number(state.ytMins));
+          if (state.ytEnabled !== false && configured > 0) {
+            state.ytEnabled = false;
+            showToast('已關閉油塘轉車緩衝 (+0m)');
+          } else {
+            if (configured <= 0) {
+              state.ytMins = 5;
+              var ytInput = document.getElementById('in-yt-mins');
+              if (ytInput) ytInput.value = 5;
+            }
+            state.ytEnabled = true;
+            showToast('已開啟油塘轉車緩衝 (+' + state.ytMins + 'm)');
+          }
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btn-theme').addEventListener('click', function () {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btn-top-refresh').addEventListener('click', function () {
+          refreshAllApis(true);
+        });
+
+        document.getElementById('btn-refresh-api').addEventListener('click', function () {
+          refreshAllApis(true);
+        });
+
+        /* Today's Pick-Up Numbers Memo & Clear Handlers */
+        document.getElementById('in-pickup-mcd').addEventListener('input', function () {
+          state.pickupMcd = String(this.value || '').toUpperCase();
+          state.pickupDateKey = new Date().toISOString().slice(0, 10);
+          saveState();
+        });
+
+        document.getElementById('in-pickup-fp').addEventListener('input', function () {
+          state.pickupFp = String(this.value || '').toUpperCase();
+          state.pickupDateKey = new Date().toISOString().slice(0, 10);
+          saveState();
+        });
+
+        document.getElementById('btn-clear-pickups').addEventListener('click', function () {
+          state.pickupMcd = '';
+          state.pickupFp = '';
+          document.getElementById('in-pickup-mcd').value = '';
+          document.getElementById('in-pickup-fp').value = '';
+          saveState();
+          showToast('已清除今日取餐號碼');
+        });
+
+        /* Breakfast Platform URL Editor & Custom Meal Set Form Events */
+        document.getElementById('btn-toggle-platform-edit').addEventListener('click', function () {
+          isEditingPlatforms = !isEditingPlatforms;
+          renderAll();
+        });
+
+        document.getElementById('btn-toggle-add-meal').addEventListener('click', function () {
+          isAddingMeal = !isAddingMeal;
+          renderAll();
+        });
+
+        document.getElementById('btn-cancel-meal').addEventListener('click', function () {
+          isAddingMeal = false;
+          renderAll();
+        });
+
+        document.getElementById('btn-save-meal').addEventListener('click', function () {
+          var nameVal = String(document.getElementById('in-meal-name').value || '').trim();
+          var urlVal = normalizeExternalUrl(document.getElementById('in-meal-url').value);
+          var priceVal = String(document.getElementById('in-meal-price').value || '').trim();
+          var prepVal = parseInt(document.getElementById('in-meal-prep').value, 10);
+
+          if (!nameVal) {
+            showToast('請輸入 Meal Set 名稱');
+            return;
+          }
+          if (!urlVal) {
+            urlVal = (state.platforms && state.platforms[0] && state.platforms[0].url) || 'https://www.mcdonalds.com.hk/';
+          }
+          if (priceVal && !/^\$/.test(priceVal)) {
+            priceVal = '$' + priceVal;
+          }
+
+          var newMeal = {
+            id: 'meal-' + Date.now(),
+            name: nameVal,
+            url: urlVal,
+            price: priceVal,
+            prepMins: isNaN(prepVal) || prepVal < 1 ? 5 : prepVal
+          };
+          if (!Array.isArray(state.mealSets)) state.mealSets = [];
+          state.mealSets.unshift(newMeal);
+
+          document.getElementById('in-meal-name').value = '';
+          document.getElementById('in-meal-url').value = '';
+          document.getElementById('in-meal-price').value = '';
+          document.getElementById('in-meal-prep').value = '6';
+          isAddingMeal = false;
+          saveState();
+          renderAll();
+          showToast('已新增「' + nameVal + '」快捷鍵');
+        });
+
+        /* Bottom Navigation Tabs */
+        var navBtns = document.querySelectorAll('.nav-tab-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () {
+            state.activeTab = this.getAttribute('data-tab') || 'commute';
+            saveState();
+            renderAll();
+          });
+        }
+
+        /* Calc Mode */
+        document.getElementById('btn-mode-depart').addEventListener('click', function () {
+          state.calcMode = 'depart';
+          saveState();
+          renderAll();
+        });
+        document.getElementById('btn-mode-meeting').addEventListener('click', function () {
+          state.calcMode = 'meeting';
+          saveState();
+          renderAll();
+        });
+
+        /* Custom Depart Input (Guarded strictly >= effNow) */
+        var customDepartEl = document.getElementById('input-custom-depart');
+        customDepartEl.value = state.customDepart || formatHHMM(getEffectiveNow());
+        customDepartEl.addEventListener('change', function () {
+          var effNow = getEffectiveNow();
+          var val = this.value;
+          if (!val) return;
+          var parts = val.split(':');
+          var todayChoice = new Date(effNow.getFullYear(), effNow.getMonth(), effNow.getDate(), parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+          if (todayChoice.getTime() < effNow.getTime() - 59000) {
+            state.departPreset = 'now';
+            this.value = formatHHMM(effNow);
+            showToast('出門時間不可早於現在，已自動切回即時');
+          } else {
+            state.customDepart = val;
+          }
+          saveState();
+          renderAll();
+        });
+
+        /* Custom Meeting Input (Guarded strictly >= effNow) */
+        var customMeetEl = document.getElementById('input-meeting-time');
+        customMeetEl.value = state.meetingTime || getDynamicMeetingSlots(getEffectiveNow())[0];
+        customMeetEl.addEventListener('change', function () {
+          var effNow = getEffectiveNow();
+          var val = this.value;
+          if (!val) return;
+          var parts = val.split(':');
+          var todayChoice = new Date(effNow.getFullYear(), effNow.getMonth(), effNow.getDate(), parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+          if (todayChoice.getTime() < effNow.getTime() - 59000) {
+            var nextSlot = getDynamicMeetingSlots(effNow)[0];
+            state.meetingPreset = 'slot0';
+            state.meetingTime = nextSlot;
+            this.value = nextSlot;
+            showToast('開會時間不可早於現在，已調整為 ' + nextSlot);
+          } else {
+            state.meetingTime = val;
+          }
+          saveState();
+          renderAll();
+        });
+
+        /* En-Route Add-on Chips */
+        var addonBtns = document.querySelectorAll('.addon-btn');
+        for (var ab = 0; ab < addonBtns.length; ab++) {
+          addonBtns[ab].addEventListener('click', function () {
+            if (this.disabled) return;
+            var key = this.getAttribute('data-addon');
+            state.addons[key] = !state.addons[key];
+            saveState();
+            renderAll();
+          });
+        }
+
+        /* Sim Mode Buttons */
+        var simBtns = document.querySelectorAll('.sim-btn');
+        for (var sb = 0; sb < simBtns.length; sb++) {
+          simBtns[sb].addEventListener('click', function () {
+            state.simMode = this.getAttribute('data-sim') || 'auto';
+            state.departPreset = 'now';
+            state.meetingPreset = 'slot0';
+            saveState();
+            renderAll();
+          });
+        }
+
+        /* Fare Inputs */
+        var fareMap = [
+          { id: 'input-fare-5r', key: 'fare5R', def: 8.1 },
+          { id: 'input-fare-86', key: 'fare86', def: 7.1 },
+          { id: 'input-fare-mtr-5r', key: 'fareMtr5R', def: 10.3 },
+          { id: 'input-fare-mtr-86', key: 'fareMtr86', def: 10.3 }
+        ];
+        fareMap.forEach(function (f) {
+          var el = document.getElementById(f.id);
+          el.value = state[f.key];
+          el.addEventListener('change', function () {
+            var v = parseFloat(this.value);
+            state[f.key] = isNaN(v) || v < 0 ? f.def : v;
+            this.value = state[f.key];
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById('btn-reset-fares').addEventListener('click', function () {
+          state.fare5R = 8.1;
+          state.fare86 = 7.1;
+          state.fareMtr5R = 10.3;
+          state.fareMtr86 = 10.3;
+          fareMap.forEach(function (f) {
+            document.getElementById(f.id).value = state[f.key];
+          });
+          saveState();
+          renderAll();
+          showToast('已重設預設車費');
+        });
+
+        /* Walk, Buffer & Ride Inputs (Symmetrical 3x2 Grid) */
+        var timeMap = [
+          { id: 'input-walk-stop', key: 'walkToStop', def: 4, min: 1 },
+          { id: 'input-walk-office', key: 'walkToOffice', def: 7, min: 1 },
+          { id: 'input-office-buffer', key: 'officeBuffer', def: 10, min: 0 },
+          { id: 'in-yt-mins', key: 'ytMins', def: 5, min: 0 },
+          { id: 'input-ride-5r', key: 'ride5R', def: 14, min: 3 },
+          { id: 'input-ride-86', key: 'ride86', def: 12, min: 3 }
+        ];
+        timeMap.forEach(function (t) {
+          var el = document.getElementById(t.id);
+          el.value = state[t.key];
+          el.addEventListener('change', function () {
+            var v = parseInt(this.value, 10);
+            state[t.key] = isNaN(v) || v < t.min ? t.def : v;
+            this.value = state[t.key];
+            if (t.key === 'ytMins') {
+              state.ytEnabled = state.ytMins > 0;
+            }
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      /* Immediate Synchronous First Paint + Live Timers */
+      initEvents();
+      renderAll();
+      refreshAllApis(false);
+
+      setInterval(function () {
+        if (!isFetching) {
+          retrySecondsLeft -= 1;
+          if (retrySecondsLeft <= 0) {
+            refreshAllApis(false);
+            return;
+          }
+        }
+        renderAll();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
