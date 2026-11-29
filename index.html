@@ -1,60 +1,58 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-theme="dark">
+<html lang="zh-HK" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>啟德返工易 v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>啟德返工易 v3.6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-page: #0b0f19;
-      --bg-header: rgba(11, 15, 25, 0.92);
-      --bg-card: #131a29;
-      --bg-sub: #192236;
-      --border-card: #232d42;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --bg-card: #131a2b;
+      --bg-pill: #1b2439;
+      --border-card: #232f49;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
       --gold: #e6c465;
       --gold-text: #111827;
-      --gold-tint: rgba(230, 196, 101, 0.16);
-      --gold-border: rgba(230, 196, 101, 0.65);
-      --sky-bg: #162a45;
-      --sky-text: #7dd3fc;
-      --sky-border: #1e3a5f;
-      --green-text: #34d399;
+      --gold-soft: rgba(230, 196, 101, 0.16);
+      --gold-border: rgba(230, 196, 101, 0.45);
+      --stop-bg: rgba(56, 189, 248, 0.14);
+      --stop-text: #7dd3fc;
+      --stop-border: rgba(56, 189, 248, 0.35);
+      --lock-border: #38bdf8;
       --urgent-bg: #dc2626;
       --urgent-text: #ffffff;
-      --urgent-border: #f87171;
-      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --nav-bg: rgba(11, 15, 25, 0.94);
     }
 
-    html[data-theme="light"] {
-      --bg-page: #f1f5f9;
-      --bg-header: rgba(248, 250, 252, 0.92);
+    html.light {
+      --bg-page: #f3f6fb;
       --bg-card: #ffffff;
-      --bg-sub: #f8fafc;
-      --border-card: #cbd5e1;
+      --bg-pill: #edf2f7;
+      --border-card: #dce3ee;
       --border-subtle: rgba(15, 23, 42, 0.08);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-dim: #64748b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
       --gold: #e6c465;
       --gold-text: #111827;
-      --gold-tint: rgba(230, 196, 101, 0.28);
-      --gold-border: #c9a236;
-      --sky-bg: #e0f2fe;
-      --sky-text: #0369a1;
-      --sky-border: #7dd3fc;
-      --green-text: #059669;
+      --gold-soft: rgba(230, 196, 101, 0.25);
+      --gold-border: rgba(180, 138, 28, 0.45);
+      --stop-bg: rgba(2, 132, 199, 0.1);
+      --stop-text: #0369a1;
+      --stop-border: rgba(2, 132, 199, 0.28);
+      --lock-border: #0284c7;
       --urgent-bg: #dc2626;
       --urgent-text: #ffffff;
-      --urgent-border: #ef4444;
-      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --nav-bg: rgba(255, 255, 255, 0.95);
     }
 
     * {
@@ -62,247 +60,73 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
       overflow-x: hidden;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .tabular {
-      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
     }
 
     .app-shell {
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
+      /* Extra bottom clearance for both API Telemetry Bar and 3-Tab Bottom Nav */
+      padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      padding-bottom: 84px;
     }
 
-    /* Sticky Top Header */
-    .top-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--bg-header);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-card);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pill-btn {
-      background: var(--bg-card);
+    .surface-card {
+      background-color: var(--bg-card);
       border: 1px solid var(--border-card);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.12s ease;
+      border-radius: 16px;
+      transition: border-color 0.2s ease, transform 0.12s ease;
     }
 
-    .pill-btn:active {
-      transform: scale(0.95);
+    .surface-card.locked-card {
+      border: 2px solid var(--lock-border);
+      box-shadow: 0 8px 24px -8px rgba(56, 189, 248, 0.28);
     }
 
-    .clock-pill {
-      color: var(--gold);
-      font-weight: 800;
-      cursor: default;
-    }
-
-    html[data-theme="light"] .clock-pill {
-      color: #9a7412;
-    }
-
-    /* Pinned Top Locked Banner */
-    .locked-banner {
-      background: var(--bg-card);
+    .banner-card {
+      background-color: var(--bg-card);
       border: 2px solid var(--gold);
       border-radius: 16px;
-      padding: 11px 13px;
-      box-shadow: var(--shadow-card);
+      box-shadow: 0 8px 24px -8px rgba(230, 196, 101, 0.28);
     }
 
-    .banner-num {
-      background: var(--gold);
+    .gold-pill {
+      background-color: var(--gold);
       color: var(--gold-text);
-      font-size: 19px;
-      font-weight: 900;
-      padding: 4px 12px;
-      border-radius: 11px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .banner-action-btn {
-      background: var(--bg-sub);
-      border: 1px solid var(--border-card);
-      color: var(--text-main);
-      font-size: 11px;
       font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
     }
 
-    .banner-action-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Segmented & Preset Controls */
-    .panel-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 16px;
-      padding: 10px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .seg-btn {
-      border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 9px 10px;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      background: var(--bg-sub);
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-
-    .seg-btn.active-gold {
-      background: var(--gold);
-      color: var(--gold-text);
-    }
-
-    .sub-seg-btn {
-      border: 1px solid var(--border-card);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      background: var(--bg-sub);
-      color: var(--text-muted);
-    }
-
-    .sub-seg-btn.active-sky {
-      background: var(--sky-bg);
-      border-color: var(--sky-border);
-      color: var(--sky-text);
-    }
-
-    .preset-chip {
-      background: var(--bg-sub);
-      border: 1px solid var(--border-card);
-      color: var(--text-muted);
-      border-radius: 10px;
-      padding: 6px 2px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .preset-chip.active {
-      background: var(--gold);
-      color: var(--gold-text);
-      border-color: var(--gold);
-    }
-
-    .time-input {
-      width: 100%;
-      background: var(--bg-sub);
-      border: 1px solid var(--border-card);
-      color: var(--text-main);
-      border-radius: 10px;
-      padding: 5px 2px;
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    /* Zero-Waste Compact Route Card */
-    .route-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 16px;
-      padding: 11px 12px;
-      box-shadow: var(--shadow-card);
-      cursor: pointer;
-      user-select: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .route-card.is-fastest {
-      border-color: var(--gold-border);
-    }
-
-    .route-card.is-locked {
-      border: 2px solid #38bdf8;
-    }
-
-    .op-ctb { background: var(--gold); color: var(--gold-text); }
-    .op-kmb { background: #dc2626; color: #ffffff; }
-    .op-gmb { background: #059669; color: #ffffff; }
-
-    .tag-fastest {
-      background: var(--gold-tint);
-      border: 1px solid var(--gold-border);
+    .gold-outline-pill {
+      background-color: var(--gold-soft);
       color: var(--gold);
-    }
-
-    html[data-theme="light"] .tag-fastest {
-      color: #8c680b;
-    }
-
-    .tag-locked {
-      background: var(--sky-bg);
-      border: 1px solid var(--sky-border);
-      color: var(--sky-text);
-    }
-
-    .stop-pill {
-      background: var(--sky-bg);
-      border: 1px solid var(--sky-border);
-      color: var(--sky-text);
-    }
-
-    .note-pill {
-      background: var(--gold-tint);
       border: 1px solid var(--gold-border);
-      color: var(--gold);
+      font-weight: 700;
     }
 
-    html[data-theme="light"] .note-pill {
-      color: #8c680b;
+    html.light .gold-outline-pill {
+      color: #855e08;
     }
 
-    /* Gold vs Urgent Red Leave Pills */
-    .leave-pill-gold {
-      background: var(--gold);
-      color: var(--gold-text);
-      box-shadow: 0 2px 8px rgba(230, 196, 101, 0.25);
+    .stop-badge {
+      background-color: var(--stop-bg);
+      color: var(--stop-text);
+      border: 1px solid var(--stop-border);
     }
 
-    .leave-pill-urgent {
-      background: var(--urgent-bg);
+    .urgent-pill {
+      background-color: var(--urgent-bg);
       color: var(--urgent-text);
-      border: 1px solid var(--urgent-border);
-      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.42);
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45);
       animation: pulseUrgent 1.8s infinite ease-in-out;
     }
 
@@ -311,127 +135,162 @@
       50% { transform: scale(1.03); }
     }
 
-    .drawer-toggle-btn {
-      background: var(--bg-sub);
-      border: 1px solid var(--border-card);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 8px;
-      cursor: pointer;
+    .sub-pill {
+      background-color: var(--bg-pill);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
     }
 
-    .drawer-toggle-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Section Divider for 20X TST Express */
-    .section-divider {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 2px 2px 0;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-
-    .section-divider::before,
-    .section-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border-card);
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
+    /* Fixed Bottom Dock: API Telemetry Strip + 3-Tab Navigation */
+    .bottom-dock {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 40;
-      background: var(--bg-header);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-card);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 40;
+    }
+
+    .api-telemetry-strip {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 14px;
     }
 
     .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 15px;
       font-weight: 800;
-      padding: 8px 4px;
-      border-radius: 999px;
+      text-align: center;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
 
     .nav-btn.active {
-      background: var(--gold);
+      background-color: var(--gold);
       color: var(--gold-text);
-      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(230, 196, 101, 0.3);
     }
 
-    /* Toast */
+    .num-input {
+      background-color: var(--bg-pill);
+      color: var(--text-primary);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 6px 8px;
+      width: 68px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .num-input:focus {
+      outline: 2px solid var(--gold);
+      border-color: transparent;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
     .toast {
       position: fixed;
-      bottom: 76px;
+      top: 64px;
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      background: #131a29;
-      color: #e6c465;
-      border: 1px solid #e6c465;
-      font-size: 12px;
-      font-weight: 800;
+      transform: translateX(-50%) translateY(-10px);
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--gold-border);
       padding: 7px 16px;
       border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      font-size: 12px;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
       white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
     .toast.show {
       opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="toast" class="toast">已更新</div>
+
+  <div class="app-shell px-3.5 pt-3">
     <!-- Top Header -->
-    <header class="top-header">
+    <header class="flex items-center justify-between gap-2 pb-2.5">
       <div class="flex items-center gap-2">
-        <span class="text-base font-black tracking-tight">啟德返工易</span>
-        <span style="background: var(--gold); color: var(--gold-text);" class="text-[11px] font-black px-2 py-0.5 rounded-full leading-none">v2</span>
+        <h1 class="text-[19px] font-black tracking-tight m-0" style="color: var(--text-primary);">啟德返工易</h1>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none">v3.6</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <span id="liveClock" class="pill-btn clock-pill tabular">--:--</span>
-        <button id="refreshBtn" type="button" class="pill-btn">更新</button>
-        <button id="themeBtn" type="button" class="pill-btn">淺色</button>
+        <span id="headerClock" class="sub-pill text-xs font-extrabold px-2.5 py-1.5 rounded-full tabular-nums">--:--</span>
+        <button id="refreshBtn" type="button" class="sub-pill text-xs font-bold px-3 py-1.5 rounded-full active:scale-95 transition">更新</button>
+        <button id="themeToggleBtn" type="button" class="sub-pill text-xs font-bold px-3 py-1.5 rounded-full active:scale-95 transition">淺色</button>
       </div>
     </header>
 
-    <!-- Pinned Locked-Route Countdown Banner (only shown when explicitly locked in active tab) -->
-    <div id="lockedBannerWrap" class="px-3.5 pt-2.5" style="display: none;"></div>
+    <!-- Locked Route Top Countdown Banner (Dual-Column: Bus Departure + Leave Home Time) -->
+    <section id="lockedBanner" class="hidden mb-2.5"></section>
 
-    <!-- Dynamic Main Tab Content -->
-    <main id="mainArea" class="px-3.5 py-2.5 flex flex-col gap-2.5"></main>
+    <!-- Main Dynamic Tab Content -->
+    <main id="mainContainer" class="flex-1 flex flex-col gap-2.5"></main>
+  </div>
 
-    <!-- Toast Feedback -->
-    <div id="toastBox" class="toast">已鎖定路線</div>
+  <!-- Fixed Bottom Dock: API Telemetry Bar + 3-Tab Bottom Navigation -->
+  <div class="bottom-dock">
+    <!-- Persistent Bottom API Telemetry Status Bar -->
+    <div id="apiTelemetryBar" class="api-telemetry-strip tabular-nums" aria-live="polite">
+      <div class="flex items-center gap-1.5 min-w-0 truncate">
+        <span id="apiStatusDot" class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="apiLastReturnText" class="truncate">上次 API 回傳：同步中...</span>
+      </div>
+      <div class="shrink-0 text-right">
+        <span id="apiNextUpdateText">下一次更新：-- 秒後</span>
+      </div>
+    </div>
 
-    <!-- Bottom 4-Tab Navigation -->
-    <nav class="bottom-nav">
-      <div class="max-w-[480px] mx-auto grid grid-cols-4 gap-1.5 px-3 py-2">
+    <!-- 3-Tab Bottom Navigation -->
+    <nav aria-label="主導航">
+      <div class="nav-inner">
         <button type="button" class="nav-btn" data-tab="commute">返工</button>
         <button type="button" class="nav-btn" data-tab="daily">日常</button>
-        <button type="button" class="nav-btn" data-tab="breakfast">早餐</button>
         <button type="button" class="nav-btn" data-tab="settings">設定</button>
       </div>
     </nav>
@@ -439,1089 +298,1371 @@
 
   <script>
     // =========================================================================
-    // 1. STATE & PERSISTENCE (NEVER LEAKS LOCKED ROUTE ACROSS TABS)
+    // 1. DEFAULT CONFIGURATIONS (ALL 19 PARAMETERS) & STATE MANAGEMENT
     // =========================================================================
-    const STORAGE_KEY = 'kaitak_commute_v2_clean_tabs';
+    const STORAGE_KEY = 'kaitak_commute_v3_6_settings';
+    const STOP_CACHE_KEY = 'kaitak_commute_v3_6_stop_cache';
 
-    const defaultSettings = {
-      walkMiamiToBus: 4,     // Miami Quay / 天璽．海 -> 5R / 86
-      walkCullinanDaily: 4,  // 天璽．海, 承豐道 -> 22D / 22S
-      walkOneVictoria: 4,    // 維港1號 -> 22X
-      walkHarbour: 5,        // 維港．灣畔 -> 20X
-      walkKaiTakMtr: 5,      // 啟德港鐵 A 出口 -> 沐安街巴士站
-      mtrBufferMins: 18,     // 轉車及港鐵往鰂魚涌車程
-      meetingPrepMins: 5     // 開會前預留緩衝時間
+    const DEFAULT_SETTINGS = {
+      // Group 1: 步行時間 (6 items)
+      walkMiamiToBus: 4,         // 1. 返工步行時間：屋企 → 天璽．海 (5R / 86)（分鐘）
+      walkMiamiQuayDaily: 2,     // 2. 日常步行時間：屋企 → Miami Quay / 維港1號 (22D / 22X)（分鐘）
+      walkCullinanDaily: 4,      // 3. 日常步行時間：屋企 → 天璽．海 (22D / 22S / 22X)（分鐘）
+      walkHarbour: 5,            // 4. 日常步行時間：屋企 → 維港．灣畔 (20X)（分鐘）
+      walkKaiTakMtr: 5,          // 5. 返屋企步行時間：啟德港鐵 A 出口 → 沐安街（分鐘）
+      walkHomeToDoor: 2,         // 6. 返屋企落車步行：巴士站 → 屋企大堂（分鐘）
+
+      // Group 2: 各路線預計行車時間 (8 items)
+      ride86: 6,                 // 7. 小巴 86 行車時間（往九龍灣）（分鐘）
+      ride5R: 10,                // 8. 九巴 5R 行車時間（往牛頭角 / 觀塘）（分鐘）
+      ride22DMiamiQuay: 16,      // 9. 城巴 22D（Miami Quay / 維港1號 上車）往啟德站車程（分鐘）
+      ride22XMiamiQuay: 14,      // 10. 城巴 22X（Miami Quay / 維港1號 上車）往啟德站車程（分鐘）
+      ride22D: 13,               // 11. 城巴 22D（天璽．海 上車）往啟德站車程（分鐘）
+      ride22X: 11,               // 12. 城巴 22X（天璽．海 上車）往啟德站車程（分鐘）
+      ride22S: 17,               // 13. 城巴 22S（經宋皇臺）往啟德站車程（分鐘）
+      ride20X: 22,               // 14. 城巴 20X（往尖沙咀特快）車程（分鐘）
+
+      // Group 3: 轉乘、早餐與開會緩衝 (3 items)
+      mtrBufferMins: 18,         // 15. 轉乘及港鐵往鰂魚涌車程（分鐘）
+      breakfastMins: 8,          // 16. 買早餐 / 買咖啡預留時間（抵鰂魚涌後）（分鐘）
+      meetingPrepMins: 5,        // 17. 開會前預留緩衝時間（分鐘）
+
+      // Group 4: 系統行為與外觀 (2 items + Reset button = 19 total controls)
+      refreshIntervalSec: 30,    // 18. 實時 API 自動刷新頻率 (15 / 30 / 60 秒)
+      theme: 'dark'              // 19. 外觀主題模式 ('dark' | 'light')
     };
 
     const state = {
-      activeTab: 'daily',     // 'commute' | 'daily' | 'breakfast' | 'settings'
-      theme: 'dark',          // 'dark' | 'light'
-      meetingMode: '09:30',   // '09:00' | '09:30' | '10:00' | '10:30' | '11:00' | 'custom'
-      customMeeting: '09:30',
-      dailyDir: 'out',        // 'out' (出啟德) | 'home' (返屋企)
-      homeWalkMode: 'mtr',    // 'at_stop' (0m) | 'mtr' (walkKaiTakMtr)
-      locked: null,           // Always null on initial load & cleared immediately on tab/dir switch
-      expandedDrawers: {},    // { [routeId]: boolean }
-      etas: {},
-      lastPastTrips: {},
-      citybusStopCache: {},
-      settings: { ...defaultSettings }
+      activeTab: 'commute',     // 'commute' | 'daily' | 'settings'
+      dailyDir: 'out',          // 'out' (出啟德) | 'home' (返屋企)
+      homeWalkMode: 'exitA',    // 'exitA' | 'atStop'
+      meetingPreset: '09:30',   // '09:00' | '09:30' | '10:00' | '10:30' | '11:00' | 'custom'
+      customMeetingTime: '09:30',
+      includeBreakfast: false,  // Toggle on Commute tab: adds settings.breakfastMins after Quarry Bay MTR before office
+      locked: null,             // { routeKey, tripOffset } - Cleared on EVERY tab or direction switch
+      expandedDrawers: {},      // { [routeKey]: true } - Cleared on EVERY tab or direction switch
+      etas: {},                 // Live / fallback ETA map
+      isFetching: false,
+      lastSyncTime: null,       // Exact Date object when API sync completed
+      nextRefreshAt: null,      // Exact Date object for next scheduled refresh
+      hasAnyLiveApi: false,     // True if at least one live API returned data
+      refreshTimerId: null,
+      settings: { ...DEFAULT_SETTINGS }
     };
 
-    function loadState() {
+    function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.settings) state.settings = { ...defaultSettings, ...parsed.settings };
-          if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
-          if (parsed.activeTab) state.activeTab = parsed.activeTab;
-          if (parsed.dailyDir) state.dailyDir = parsed.dailyDir;
-          if (parsed.homeWalkMode) state.homeWalkMode = parsed.homeWalkMode;
-          if (parsed.meetingMode) state.meetingMode = parsed.meetingMode;
-          if (parsed.customMeeting) state.customMeeting = parsed.customMeeting;
+          state.settings = { ...DEFAULT_SETTINGS, ...parsed };
         }
       } catch (e) {
-        console.warn('State restore skipped:', e);
+        console.warn('Unable to load settings:', e);
       }
-      // Guarantee clean unlocked state on boot
-      state.locked = null;
-      state.expandedDrawers = {};
-      applyTheme();
+      applyTheme(state.settings.theme);
     }
 
-    function saveState() {
+    function saveSettings() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          settings: state.settings,
-          theme: state.theme,
-          activeTab: state.activeTab,
-          dailyDir: state.dailyDir,
-          homeWalkMode: state.homeWalkMode,
-          meetingMode: state.meetingMode,
-          customMeeting: state.customMeeting
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
       } catch (e) {
-        console.warn('State save skipped:', e);
+        console.warn('Unable to save settings:', e);
       }
     }
 
-    function applyTheme() {
-      document.documentElement.setAttribute('data-theme', state.theme);
-      const btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = state.theme === 'dark' ? '淺色' : '深色';
+    function applyTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isLight ? '深色' : '淺色';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
     }
 
     // =========================================================================
-    // 2. TIME & CALCULATION HELPERS
+    // 2. TIME FORMATTING & CALCULATION HELPERS
     // =========================================================================
     function pad2(n) {
       return String(n).padStart(2, '0');
     }
 
-    function fmtTime(d) {
-      if (!(d instanceof Date) || isNaN(d.getTime())) return '--:--';
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    function fmtHHMM(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '--:--';
+      return `${pad2(dateObj.getHours())}:${pad2(dateObj.getMinutes())}`;
     }
 
-    function addMins(d, mins) {
-      return new Date(d.getTime() + mins * 60000);
+    function fmtHHMMSS(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '--:--:--';
+      return `${pad2(dateObj.getHours())}:${pad2(dateObj.getMinutes())}:${pad2(dateObj.getSeconds())}`;
     }
 
-    function diffMinsCeil(future, base) {
-      return Math.max(0, Math.ceil((future.getTime() - base.getTime()) / 60000));
+    function addMinutes(dateObj, mins) {
+      return new Date(dateObj.getTime() + mins * 60000);
     }
 
-    function diffMinsFloor(base, past) {
-      return Math.max(1, Math.floor((base.getTime() - past.getTime()) / 60000));
+    function getCeilMinutes(targetMs, nowMs) {
+      return Math.max(0, Math.ceil((targetMs - nowMs) / 60000));
+    }
+
+    function getFloorMinutesAgo(pastMs, nowMs) {
+      return Math.max(1, Math.floor((nowMs - pastMs) / 60000));
+    }
+
+    function normalizeStopName(str) {
+      return (str || '')
+        .replace(/[\s,，、．·・\-()（）]/g, '')
+        .replace(/1號/g, '一號')
+        .toLowerCase();
     }
 
     // =========================================================================
-    // 3. LIVE HONG KONG TRANSPORT APIs + FALLBACK SCHEDULES
+    // 3. LIVE HONG KONG TRANSPORT APIs + EXACT STOP-ID RESOLVER & CACHE
     // =========================================================================
-    function buildFallback(now, offsets, pastOffset) {
+    let stopLookupCache = {};
+    try {
+      const savedCache = localStorage.getItem(STOP_CACHE_KEY);
+      if (savedCache) stopLookupCache = JSON.parse(savedCache);
+    } catch (e) { /* ignore */ }
+
+    function saveStopLookupCache() {
+      try {
+        localStorage.setItem(STOP_CACHE_KEY, JSON.stringify(stopLookupCache));
+      } catch (e) { /* ignore */ }
+    }
+
+    const stopNameMemory = {};
+
+    function buildDynamicFallback(now, offsetsMin, prevAgoMin) {
       return {
-        trips: offsets.map(m => addMins(now, m)),
-        prevTrip: addMins(now, -pastOffset),
-        source: '參考班表',
-        isLive: false
+        sourceLabel: '參考班表',
+        isLive: false,
+        prevTrip: addMinutes(now, -prevAgoMin),
+        trips: offsetsMin.map(m => addMinutes(now, m))
       };
     }
 
-    function trackPreviousTrip(routeId, trips, now, defaultHeadway) {
-      const rec = state.lastPastTrips[routeId];
-      if (rec && rec.pastTime && rec.pastTime <= now) {
-        const elapsed = (now.getTime() - rec.pastTime.getTime()) / 60000;
-        if (elapsed <= defaultHeadway * 2.5) return rec.pastTime;
-      }
-      if (trips && trips.length > 0) {
-        const first = trips[0];
-        if (!rec) {
-          state.lastPastTrips[routeId] = { earliestSeen: first, pastTime: null };
-        } else if (rec.earliestSeen && rec.earliestSeen <= now) {
-          rec.pastTime = rec.earliestSeen;
-          rec.earliestSeen = first;
-          return rec.pastTime;
-        } else if (first < rec.earliestSeen) {
-          rec.earliestSeen = first;
-        }
-        const headway = trips.length >= 2
-          ? Math.max(6, Math.min(35, Math.round((trips[1] - trips[0]) / 60000)))
-          : defaultHeadway;
-        const est = addMins(first, -headway);
-        return est <= now ? est : addMins(now, -Math.max(2, Math.floor(headway / 2)));
-      }
-      return addMins(now, -Math.floor(defaultHeadway / 2));
-    }
-
-    async function fetchJsonWithTimeout(url, ms = 4200) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), ms);
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(timer);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(id);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } catch (err) {
-        clearTimeout(timer);
+        clearTimeout(id);
         throw err;
       }
     }
 
-    async function fetchKmb5R(now) {
-      try {
-        const data = await fetchJsonWithTimeout('https://data.etabus.gov.hk/v1/transport/kmb/eta/8A20B627E1B615A4/5R/1');
-        const rows = Array.isArray(data?.data) ? data.data : [];
-        const trips = rows
-          .filter(r => r.eta && (!r.dir || r.dir === 'O'))
-          .map(r => new Date(r.eta))
-          .filter(d => !isNaN(d.getTime()) && d.getTime() > now.getTime())
-          .sort((a, b) => a - b);
-        if (trips.length > 0) {
-          return {
-            trips: trips.slice(0, 4),
-            prevTrip: trackPreviousTrip('commute_5R', trips, now, 15),
-            source: '九巴實時 API',
-            isLive: true
-          };
-        }
-      } catch (e) {}
-      return buildFallback(now, [6, 21, 36], 9);
+    async function getCitybusStopName(stopId) {
+      if (stopNameMemory[stopId]) return stopNameMemory[stopId];
+      const stInfo = await fetchWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/stop/${stopId}`, 3500);
+      const nameTc = stInfo?.data?.name_tc || '';
+      if (nameTc) stopNameMemory[stopId] = nameTc;
+      return nameTc;
     }
 
-    async function fetchGmb86(now) {
-      try {
-        const data = await fetchJsonWithTimeout('https://data.etagmb.gov.hk/eta/route-stop/2008368/1');
-        const rows = Array.isArray(data?.data?.eta) ? data.data.eta : [];
-        const trips = rows
-          .filter(r => r.timestamp)
-          .map(r => new Date(r.timestamp))
-          .filter(d => !isNaN(d.getTime()) && d.getTime() > now.getTime())
-          .sort((a, b) => a - b);
-        if (trips.length > 0) {
-          return {
-            trips: trips.slice(0, 4),
-            prevTrip: trackPreviousTrip('commute_86', trips, now, 12),
-            source: '小巴實時 API',
-            isLive: true
-          };
-        }
-      } catch (e) {}
-      return buildFallback(now, [3, 15, 27], 8);
-    }
+    async function resolveCitybusStopCandidates(route, prioritizedKeywords) {
+      const cacheKey = `CTB_${route}_${prioritizedKeywords.join('|')}`;
+      if (Array.isArray(stopLookupCache[cacheKey]) && stopLookupCache[cacheKey].length > 0) {
+        return stopLookupCache[cacheKey];
+      }
 
-    async function resolveCitybusStop(route, dir, stopKeywords, destKeywords) {
-      const key = `${route}_${dir}_${stopKeywords.join('|')}_${destKeywords.join('|')}`;
-      if (state.citybusStopCache[key]) return state.citybusStopCache[key];
+      const normKeywords = prioritizedKeywords.map(normalizeStopName);
+      const matches = [];
 
-      try {
-        const rs = await fetchJsonWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${route}/${dir}`);
-        const stops = Array.isArray(rs?.data) ? rs.data : [];
-        if (stops.length === 0) return null;
-
-        const indices = new Set([0, 1, 2, 3, stops.length - 1, stops.length - 2, stops.length - 3]);
-        for (const i of indices) {
-          if (i >= 0 && i < stops.length && stops[i]?.stop) {
-            const stopId = stops[i].stop;
-            const info = await fetchJsonWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/stop/${stopId}`, 3200);
-            const nameTc = info?.data?.name_tc || '';
-            if (stopKeywords.some(kw => nameTc.includes(kw))) {
-              const dirCode = dir === 'inbound' ? 'I' : 'O';
-              const etaProbe = await fetchJsonWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stopId}/${route}`, 3200);
-              const rows = Array.isArray(etaProbe?.data) ? etaProbe.data : [];
-              const dirRows = rows.filter(r => !r.dir || r.dir === dirCode);
-              if (dirRows.length === 0 || destKeywords.length === 0 || dirRows.some(r => destKeywords.some(dk => (r.dest_tc || '').includes(dk)))) {
-                state.citybusStopCache[key] = { stopId, dirCode };
-                return state.citybusStopCache[key];
-              }
-            }
-          }
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    async function fetchCitybusEta(routeKey, route, stopKeywords, destKeywords, fallbackOffsets, fallbackPast, now) {
       for (const dir of ['inbound', 'outbound']) {
         try {
-          const resolved = await resolveCitybusStop(route, dir, stopKeywords, destKeywords);
-          if (resolved && resolved.stopId) {
-            const etaRes = await fetchJsonWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${resolved.stopId}/${route}`, 3600);
-            const rows = Array.isArray(etaRes?.data) ? etaRes.data : [];
-            const trips = rows
-              .filter(r => r.eta && (!r.dir || r.dir === resolved.dirCode))
-              .filter(r => destKeywords.length === 0 || destKeywords.some(dk => (r.dest_tc || '').includes(dk)))
-              .map(r => new Date(r.eta))
-              .filter(d => !isNaN(d.getTime()) && d.getTime() > now.getTime())
+          const rsData = await fetchWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${route}/${dir}`, 4000);
+          if (!rsData || !Array.isArray(rsData.data)) continue;
+
+          const stopDetails = await Promise.all(
+            rsData.data.map(async (entry) => {
+              try {
+                const nameTc = await getCitybusStopName(entry.stop);
+                return { stopId: entry.stop, seq: Number(entry.seq), dir, nameTc };
+              } catch (e) {
+                return { stopId: entry.stop, seq: Number(entry.seq), dir, nameTc: '' };
+              }
+            })
+          );
+
+          for (const item of stopDetails) {
+            const normName = normalizeStopName(item.nameTc);
+            if (!normName) continue;
+            const kwRank = normKeywords.findIndex(kw => normName.includes(kw));
+            if (kwRank !== -1) {
+              matches.push({ ...item, kwRank });
+            }
+          }
+        } catch (e) { /* continue to next direction */ }
+      }
+
+      matches.sort((a, b) => (a.kwRank - b.kwRank) || (a.seq - b.seq));
+
+      const uniqueMatches = [];
+      const seen = new Set();
+      for (const m of matches) {
+        const sig = `${m.stopId}_${m.dir}`;
+        if (!seen.has(sig)) {
+          seen.add(sig);
+          uniqueMatches.push(m);
+        }
+      }
+
+      if (uniqueMatches.length > 0) {
+        stopLookupCache[cacheKey] = uniqueMatches;
+        saveStopLookupCache();
+      }
+      return uniqueMatches;
+    }
+
+    async function fetchCitybusRoute(route, prioritizedKeywords, destKeywords, fallbackOffsets, fallbackPrev, now) {
+      const nowMs = now.getTime();
+      const normDests = (destKeywords || []).map(normalizeStopName);
+
+      try {
+        const candidates = await resolveCitybusStopCandidates(route, prioritizedKeywords);
+        for (const cand of candidates) {
+          try {
+            const etaData = await fetchWithTimeout(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${cand.stopId}/${route}`, 3800);
+            if (!etaData || !Array.isArray(etaData.data)) continue;
+
+            const valid = etaData.data
+              .filter(item => {
+                if (!item.eta) return false;
+                const t = new Date(item.eta).getTime();
+                if (isNaN(t) || t <= nowMs) return false;
+                if (normDests.length > 0) {
+                  const dest = normalizeStopName(item.dest_tc || '');
+                  if (dest && !normDests.some(dk => dest.includes(dk))) return false;
+                }
+                return true;
+              })
+              .map(item => new Date(item.eta))
               .sort((a, b) => a - b);
 
-            if (trips.length > 0) {
-              const headway = Math.max(10, fallbackOffsets[1] - fallbackOffsets[0]);
+            const deduped = [];
+            for (const dt of valid) {
+              if (deduped.length === 0 || (dt.getTime() - deduped[deduped.length - 1].getTime()) >= 60000) {
+                deduped.push(dt);
+              }
+            }
+
+            if (deduped.length > 0) {
+              const headway = deduped.length >= 2
+                ? Math.max(5, Math.round((deduped[1].getTime() - deduped[0].getTime()) / 60000))
+                : 15;
               return {
-                trips: trips.slice(0, 4),
-                prevTrip: trackPreviousTrip(routeKey, trips, now, headway),
-                source: '城巴實時 API',
-                isLive: true
+                sourceLabel: '城巴實時 API',
+                isLive: true,
+                matchedStopName: cand.nameTc,
+                prevTrip: addMinutes(deduped[0], -headway),
+                trips: deduped.slice(0, 4)
+              };
+            }
+          } catch (e) { /* try next candidate */ }
+        }
+      } catch (e) { /* fallback below */ }
+
+      return buildDynamicFallback(now, fallbackOffsets, fallbackPrev);
+    }
+
+    async function fetchKmb5R(now) {
+      const nowMs = now.getTime();
+      try {
+        const data = await fetchWithTimeout('https://data.etabus.gov.hk/v1/transport/kmb/route-eta/5R/1', 4000);
+        if (data && Array.isArray(data.data)) {
+          const valid = data.data
+            .filter(item => item.eta && Number(item.seq) <= 3 && new Date(item.eta).getTime() > nowMs)
+            .sort((a, b) => Number(a.seq) - Number(b.seq) || new Date(a.eta) - new Date(b.eta));
+
+          if (valid.length > 0) {
+            const targetSeq = valid[0].seq;
+            const seqTrips = valid
+              .filter(item => item.seq === targetSeq)
+              .map(item => new Date(item.eta))
+              .sort((a, b) => a - b);
+
+            const deduped = [];
+            for (const dt of seqTrips) {
+              if (deduped.length === 0 || (dt.getTime() - deduped[deduped.length - 1].getTime()) >= 60000) {
+                deduped.push(dt);
+              }
+            }
+
+            if (deduped.length > 0) {
+              const headway = deduped.length >= 2
+                ? Math.max(8, Math.round((deduped[1].getTime() - deduped[0].getTime()) / 60000))
+                : 15;
+              return {
+                sourceLabel: '九巴實時 API',
+                isLive: true,
+                prevTrip: addMinutes(deduped[0], -headway),
+                trips: deduped.slice(0, 4)
               };
             }
           }
-        } catch (e) {}
-      }
-      return buildFallback(now, fallbackOffsets, fallbackPast);
+        }
+      } catch (e) { /* fallback */ }
+      return buildDynamicFallback(now, [12, 27, 42], 9);
     }
 
-    async function fetchAllEtas(manual = false) {
+    async function fetchGmb86(now) {
+      const nowMs = now.getTime();
+      try {
+        const data = await fetchWithTimeout('https://data.etagmb.gov.hk/eta/route-stop/2008368/1', 4000);
+        if (data && data.data && Array.isArray(data.data.eta)) {
+          const valid = data.data.eta
+            .filter(item => item.timestamp && new Date(item.timestamp).getTime() > nowMs)
+            .map(item => new Date(item.timestamp))
+            .sort((a, b) => a - b);
+
+          if (valid.length > 0) {
+            const headway = valid.length >= 2
+              ? Math.max(5, Math.round((valid[1].getTime() - valid[0].getTime()) / 60000))
+              : 10;
+            return {
+              sourceLabel: '小巴實時 API',
+              isLive: true,
+              prevTrip: addMinutes(valid[0], -headway),
+              trips: valid.slice(0, 4)
+            };
+          }
+        }
+      } catch (e) { /* fallback */ }
+      return buildDynamicFallback(now, [4, 15, 26], 7);
+    }
+
+    function updateApiTelemetryBar() {
+      const dotEl = document.getElementById('apiStatusDot');
+      const lastEl = document.getElementById('apiLastReturnText');
+      const nextEl = document.getElementById('apiNextUpdateText');
+      if (!dotEl || !lastEl || !nextEl) return;
+
       const now = new Date();
-      if (manual) showToast('正在更新實時班次...');
+      if (state.isFetching) {
+        dotEl.className = 'inline-block w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0';
+        lastEl.textContent = '上次 API 回傳：正在同步最新班次...';
+      } else if (state.lastSyncTime) {
+        dotEl.className = state.hasAnyLiveApi
+          ? 'inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0'
+          : 'inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        const modeTag = state.hasAnyLiveApi ? '實時' : '離線參考';
+        lastEl.textContent = `上次 API 回傳：${fmtHHMMSS(state.lastSyncTime)} (${modeTag})`;
+      } else {
+        dotEl.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        lastEl.textContent = '上次 API 回傳：初始化中...';
+      }
 
-      const [
-        eta5R,
-        eta86,
-        eta22DOut,
-        eta22SOut,
-        eta22XOut,
-        eta20XOut,
-        eta22DHome,
-        eta22SHome,
-        eta22XHome,
-        eta20XHome
-      ] = await Promise.all([
-        fetchKmb5R(now),
-        fetchGmb86(now),
-        fetchCitybusEta('out_22D', '22D', ['天璽'], ['啟德'], [3, 18, 33], 12, now),
-        fetchCitybusEta('out_22S', '22S', ['天璽'], ['啟德', 'AIRSIDE', '宋皇臺'], [11, 41, 71], 19, now),
-        fetchCitybusEta('out_22X', '22X', ['維港1號'], ['啟德'], [9, 24, 39], 6, now),
-        fetchCitybusEta('out_20X', '20X', ['維港．灣畔', '承豐道'], ['尖沙咀'], [13, 33, 53], 7, now),
-        fetchCitybusEta('home_22D', '22D', ['沐安街', '港鐵 A 出口'], ['郵輪碼頭', '跑道'], [8, 23, 38], 7, now),
-        fetchCitybusEta('home_22S', '22S', ['沐安街', '港鐵 A 出口'], ['郵輪碼頭', '跑道'], [14, 44, 74], 16, now),
-        fetchCitybusEta('home_22X', '22X', ['沐安街', '港鐵 A 出口'], ['維港1號', '郵輪碼頭', '跑道'], [5, 35, 65], 10, now),
-        fetchCitybusEta('home_20X', '20X', ['沐安街', '港鐵 A 出口'], ['郵輪碼頭', '跑道'], [16, 36, 56], 4, now)
-      ]);
+      if (state.nextRefreshAt) {
+        const secsLeft = Math.max(0, Math.ceil((state.nextRefreshAt.getTime() - now.getTime()) / 1000));
+        nextEl.textContent = `下一次更新：${secsLeft} 秒後 (${fmtHHMMSS(state.nextRefreshAt)})`;
+      } else {
+        const intervalSec = Number(state.settings.refreshIntervalSec) || 30;
+        nextEl.textContent = `下一次更新：${intervalSec} 秒後`;
+      }
+    }
 
-      state.etas = {
-        commute_5R: eta5R,
-        commute_86: eta86,
-        out_22D: eta22DOut,
-        out_22S: eta22SOut,
-        out_22X: eta22XOut,
-        out_20X: eta20XOut,
-        home_22D: eta22DHome,
-        home_22S: eta22SHome,
-        home_22X: eta22XHome,
-        home_20X: eta20XHome
-      };
+    async function refreshAllEtas(isManual = false) {
+      if (state.isFetching && !isManual) return;
+      state.isFetching = true;
+      updateApiTelemetryBar();
 
-      renderAll();
-      if (manual) showToast('已更新最新班次');
+      const now = new Date();
+      if (isManual) showToast('正在同步實時班次...');
+
+      try {
+        const [
+          eta5R,
+          eta86,
+          eta22DMiamiOut,
+          eta22XMiamiOut,
+          eta22DOut,
+          eta22SOut,
+          eta22XCullinanOut,
+          eta20XOut,
+          eta22DHome,
+          eta22SHome,
+          eta22XHome
+        ] = await Promise.all([
+          fetchKmb5R(now),
+          fetchGmb86(now),
+          fetchCitybusRoute('22D', ['維港1號', '承豐道'], ['啟德'], [3, 18, 33], 12, now),
+          fetchCitybusRoute('22X', ['維港1號'], ['啟德'], [6, 21, 36], 9, now),
+          fetchCitybusRoute('22D', ['天璽．海', '天璽'], ['啟德'], [5, 20, 35], 10, now),
+          fetchCitybusRoute('22S', ['天璽．海', '天璽'], ['啟德'], [9, 29, 49], 11, now),
+          fetchCitybusRoute('22X', ['天璽．海', '天璽', '承豐道'], ['啟德'], [8, 23, 38], 7, now),
+          fetchCitybusRoute('20X', ['維港．灣畔', '維港灣畔', 'Double Coast'], ['尖沙咀', '山谷道', '漆咸道北'], [5, 35, 65], 10, now),
+          fetchCitybusRoute('22D', ['啟德站', '沐安街'], ['郵輪碼頭', '維港'], [5, 20, 35], 10, now),
+          fetchCitybusRoute('22S', ['啟德站', '沐安街'], ['郵輪碼頭', '維港'], [12, 32, 52], 8, now),
+          fetchCitybusRoute('22X', ['啟德站', '沐安街'], ['維港1號'], [4, 19, 34], 11, now)
+        ]);
+
+        const nextMap = {
+          commute_5R: eta5R,
+          commute_86: eta86,
+          out_22D_miami: eta22DMiamiOut,
+          out_22X_miami: eta22XMiamiOut,
+          out_22D: eta22DOut,
+          out_22S: eta22SOut,
+          out_22X_cullinan: eta22XCullinanOut,
+          out_20X: eta20XOut,
+          home_22D: eta22DHome,
+          home_22S: eta22SHome,
+          home_22X: eta22XHome
+        };
+
+        let liveCount = 0;
+        for (const [k, pack] of Object.entries(nextMap)) {
+          const prevPack = state.etas[k];
+          if (!pack.isLive && prevPack && prevPack.isLive && prevPack.trips.some(d => d.getTime() > Date.now())) {
+            liveCount++;
+            continue;
+          }
+          if (pack.isLive) liveCount++;
+          state.etas[k] = pack;
+        }
+
+        state.hasAnyLiveApi = liveCount > 0;
+        state.lastSyncTime = new Date();
+        const intervalMs = (Number(state.settings.refreshIntervalSec) || 30) * 1000;
+        state.nextRefreshAt = new Date(state.lastSyncTime.getTime() + intervalMs);
+
+        renderApp();
+        if (isManual) showToast('已更新最新實時班次');
+      } finally {
+        state.isFetching = false;
+        updateApiTelemetryBar();
+      }
     }
 
     // =========================================================================
-    // 4. CORE DEPARTURE EVALUATION (NEVER SKIP + URGENT RED + OBJECTIVE FASTEST)
+    // 4. ROUTE DEFINITIONS & OBJECTIVE FASTEST / NEVER-SKIP EVALUATION
     // =========================================================================
-    function getUpcomingTrips(etaObj, now) {
-      const future = (etaObj.trips || []).filter(t => t.getTime() > now.getTime());
-      return future.length > 0 ? future : [addMins(now, 8), addMins(now, 23)];
+    function getPostBusCommuteMins() {
+      const s = state.settings;
+      const baseMtr = Number(s.mtrBufferMins) || 18;
+      const extraBreakfast = state.includeBreakfast ? (Number(s.breakfastMins) || 8) : 0;
+      return baseMtr + extraBreakfast;
     }
 
-    function evaluateRouteGroup(defs, tabName, dirName, now) {
-      const list = defs.map(def => {
-        const etaObj = state.etas[def.id] || buildFallback(now, [6, 21, 36], 8);
-        const upcomingTrips = getUpcomingTrips(etaObj, now);
+    function getRouteModels() {
+      const s = state.settings;
 
-        const isLocked = Boolean(
-          state.locked &&
-          state.locked.tab === tabName &&
-          state.locked.dir === dirName &&
-          state.locked.routeId === def.id
-        );
+      if (state.activeTab === 'commute') {
+        const postBusMins = getPostBusCommuteMins();
+        const breakfastNote = state.includeBreakfast ? `（含買早餐 +${Number(s.breakfastMins) || 8}分）` : '';
+        return [
+          {
+            key: 'commute_86',
+            operator: '小巴',
+            opColor: 'bg-emerald-600 text-white',
+            number: '86',
+            stop: '天璽．海, 承豐道',
+            extraTag: `往九龍灣轉港鐵至鰂魚涌${breakfastNote}`,
+            fare: '7.1',
+            walkMins: Number(s.walkMiamiToBus) || 4,
+            totalRideMins: (Number(s.ride86) || 6) + postBusMins,
+            destLabel: '約抵公司',
+            showLeavePill: true,
+            includeInFastest: true
+          },
+          {
+            key: 'commute_5R',
+            operator: '九巴',
+            opColor: 'bg-red-600 text-white',
+            number: '5R',
+            stop: '天璽．海, 承豐道',
+            extraTag: `往牛頭角 / 觀塘轉港鐵至鰂魚涌${breakfastNote}`,
+            fare: '6.7',
+            walkMins: Number(s.walkMiamiToBus) || 4,
+            totalRideMins: (Number(s.ride5R) || 10) + postBusMins,
+            destLabel: '約抵公司',
+            showLeavePill: true,
+            includeInFastest: true
+          }
+        ];
+      }
 
-        // Never skip un-departed trips: index 0 is always the immediate next bus
-        const primaryBoard = upcomingTrips[0];
-        const primarySuggestedLeave = addMins(primaryBoard, -def.walkMins);
-        const primaryIsCatchable = primarySuggestedLeave.getTime() > now.getTime();
-        const objArrive = addMins(primaryBoard, def.rideMins);
+      if (state.activeTab === 'daily' && state.dailyDir === 'out') {
+        return [
+          {
+            key: 'out_22D_miami',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22D',
+            stop: 'Miami Quay / 維港1號',
+            extraTag: '前站上車 · 較易有位',
+            fare: '7.3',
+            walkMins: Number(s.walkMiamiQuayDaily) || 2,
+            totalRideMins: Number(s.ride22DMiamiQuay) || 16,
+            destLabel: '約抵啟德站',
+            showLeavePill: true,
+            includeInFastest: true,
+            section: 'kaitak'
+          },
+          {
+            key: 'out_22X_miami',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22X',
+            stop: 'Miami Quay / 維港1號',
+            extraTag: '前站上車 · 較易有位',
+            fare: '7.3',
+            walkMins: Number(s.walkMiamiQuayDaily) || 2,
+            totalRideMins: Number(s.ride22XMiamiQuay) || 14,
+            destLabel: '約抵啟德站',
+            showLeavePill: true,
+            includeInFastest: true,
+            section: 'kaitak'
+          },
+          {
+            key: 'out_22D',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22D',
+            stop: '天璽．海, 承豐道',
+            extraTag: '與 22S / 22X 同站加密班次',
+            fare: '7.3',
+            walkMins: Number(s.walkCullinanDaily) || 4,
+            totalRideMins: Number(s.ride22D) || 13,
+            destLabel: '約抵啟德站',
+            showLeavePill: true,
+            includeInFastest: true,
+            section: 'kaitak'
+          },
+          {
+            key: 'out_22X_cullinan',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22X',
+            stop: '天璽．海, 承豐道',
+            extraTag: '天璽．海同站可上 · 直達啟德',
+            fare: '7.3',
+            walkMins: Number(s.walkCullinanDaily) || 4,
+            totalRideMins: Number(s.ride22X) || 11,
+            destLabel: '約抵啟德站',
+            showLeavePill: true,
+            includeInFastest: true,
+            section: 'kaitak'
+          },
+          {
+            key: 'out_22S',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22S',
+            stop: '天璽．海, 承豐道',
+            extraTag: '先經宋皇臺 → 後到啟德',
+            fare: '7.3',
+            walkMins: Number(s.walkCullinanDaily) || 4,
+            totalRideMins: Number(s.ride22S) || 17,
+            destLabel: '約抵啟德站',
+            showLeavePill: true,
+            includeInFastest: true,
+            section: 'kaitak'
+          },
+          {
+            key: 'out_20X',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '20X',
+            stop: '維港．灣畔, 承豐道',
+            extraTag: '往尖沙咀特快',
+            fare: '8.9',
+            walkMins: Number(s.walkHarbour) || 5,
+            totalRideMins: Number(s.ride20X) || 22,
+            destLabel: '約抵尖沙咀',
+            showLeavePill: true,
+            includeInFastest: false,
+            section: 'tst'
+          }
+        ];
+      }
 
-        // Displayed trip index (only cycles if user clicks "下一班" on the locked banner)
-        const total = upcomingTrips.length;
-        const offset = isLocked ? (state.locked.tripOffset || 0) : 0;
-        const displayIdx = offset % total;
+      if (state.activeTab === 'daily' && state.dailyDir === 'home') {
+        const homeWalk = state.homeWalkMode === 'atStop' ? 0 : (Number(s.walkKaiTakMtr) || 5);
+        const doorWalk = Number(s.walkHomeToDoor) || 2;
+        return [
+          {
+            key: 'home_22D',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22D',
+            stop: '啟德 - 港鐵 A 出口；沐安街',
+            extraTag: '往 Miami Quay / 承豐道',
+            fare: '7.3',
+            walkMins: homeWalk,
+            totalRideMins: (Number(s.ride22D) || 13) + doorWalk,
+            destLabel: '約抵屋企',
+            showLeavePill: homeWalk > 0,
+            includeInFastest: true
+          },
+          {
+            key: 'home_22X',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22X',
+            stop: '啟德 - 港鐵 A 出口；沐安街',
+            extraTag: '往 Miami Quay / 維港1號',
+            fare: '7.3',
+            walkMins: homeWalk,
+            totalRideMins: (Number(s.ride22X) || 11) + doorWalk,
+            destLabel: '約抵屋企',
+            showLeavePill: homeWalk > 0,
+            includeInFastest: true
+          },
+          {
+            key: 'home_22S',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '22S',
+            stop: '啟德 - 港鐵 A 出口；沐安街',
+            extraTag: '往 Miami Quay / 承豐道',
+            fare: '7.3',
+            walkMins: homeWalk,
+            totalRideMins: Math.max(8, (Number(s.ride22S) || 17) - 1) + doorWalk,
+            destLabel: '約抵屋企',
+            showLeavePill: homeWalk > 0,
+            includeInFastest: true
+          }
+        ];
+      }
 
-        const boardTime = upcomingTrips[displayIdx];
-        const waitMins = diffMinsCeil(boardTime, now);
-        const arriveDest = addMins(boardTime, def.rideMins);
+      return [];
+    }
 
-        // Suggested leave time & urgent red state
-        const suggestedLeave = addMins(boardTime, -def.walkMins);
-        const isUrgentLeave = def.showDepartPill && now.getTime() >= suggestedLeave.getTime();
+    function evaluateRoutes(now) {
+      const nowMs = now.getTime();
+      const models = getRouteModels();
+
+      const evaluated = models.map(m => {
+        const etaPack = state.etas[m.key] || buildDynamicFallback(now, [5, 20, 35], 10);
+        // NEVER skip any upcoming un-departed trip (etaMs > nowMs)
+        const futureTrips = (etaPack.trips || []).filter(d => d.getTime() > nowMs);
+        const trips = futureTrips.length > 0 ? futureTrips : [addMinutes(now, 8), addMinutes(now, 23)];
+
+        const isLocked = state.locked && state.locked.routeKey === m.key;
+        const offset = isLocked ? (state.locked.tripOffset % trips.length) : 0;
+        const activeTrip = trips[offset];
+
+        // Primary un-departed trip (offset 0) determines objective arrival & catchability
+        const primaryTrip = trips[0];
+        const primaryArrivalMs = primaryTrip.getTime() + m.totalRideMins * 60000;
+        const primaryCatchable = (primaryTrip.getTime() - m.walkMins * 60000) > nowMs;
+
+        const waitMins = getCeilMinutes(activeTrip.getTime(), nowMs);
+        const estArrival = addMinutes(activeTrip, m.totalRideMins);
+        const suggestedLeave = addMinutes(activeTrip, -m.walkMins);
+        const isUrgentLeave = nowMs >= suggestedLeave.getTime();
 
         return {
-          ...def,
-          etaObj,
-          upcomingTrips,
+          ...m,
+          sourceLabel: etaPack.sourceLabel,
+          isLive: etaPack.isLive,
+          prevTrip: etaPack.prevTrip,
+          trips,
           isLocked,
-          displayIdx,
-          boardTime,
+          tripOffset: offset,
+          activeTrip,
           waitMins,
-          arriveDest,
+          estArrival,
           suggestedLeave,
           isUrgentLeave,
-          primaryIsCatchable,
-          objArrive,
+          primaryArrivalMs,
+          primaryCatchable,
           isFastest: false
         };
       });
 
-      // Objective "最快" badge: prefers earliest catchable arrival (suggestedLeave > now),
-      // falling back to earliest overall arrival if all routes are tight, BEFORE pinning locked route.
-      const eligible = list.filter(r => !r.excludeFromFastest);
-      if (eligible.length > 0) {
-        const catchable = eligible.filter(r => r.primaryIsCatchable);
-        const pool = catchable.length > 0 ? catchable : eligible;
-        let fastest = pool[0];
-        for (const r of pool) {
-          if (r.objArrive.getTime() < fastest.objArrive.getTime()) {
-            fastest = r;
-          }
+      // Compute objective "最快" BEFORE pinning locked route to position #1
+      const candidates = evaluated.filter(r => r.includeInFastest);
+      if (candidates.length > 0) {
+        const catchableOnes = candidates.filter(r => r.primaryCatchable);
+        const pool = catchableOnes.length > 0 ? catchableOnes : candidates;
+        pool.sort((a, b) => a.primaryArrivalMs - b.primaryArrivalMs);
+        pool[0].isFastest = true;
+      }
+
+      // Sort by objective arrival time (keeping 20X in its section if outbound)
+      evaluated.sort((a, b) => {
+        if (a.section && b.section && a.section !== b.section) {
+          return a.section === 'kaitak' ? -1 : 1;
         }
-        fastest.isFastest = true;
+        return a.primaryArrivalMs - b.primaryArrivalMs;
+      });
+
+      // Pin locked route to position #1 without changing isFastest
+      const lockedIndex = evaluated.findIndex(r => r.isLocked);
+      if (lockedIndex > 0) {
+        const [lockedItem] = evaluated.splice(lockedIndex, 1);
+        evaluated.unshift(lockedItem);
       }
 
-      // Sort by objective arrival time first
-      list.sort((a, b) => a.objArrive.getTime() - b.objArrive.getTime());
-
-      // Pin locked route to #1 WITHOUT altering any card's isFastest flag
-      const lockedPos = list.findIndex(r => r.isLocked);
-      if (lockedPos > 0) {
-        const [pinned] = list.splice(lockedPos, 1);
-        list.unshift(pinned);
-      }
-
-      return list;
-    }
-
-    function getCommuteCards(now) {
-      const s = state.settings;
-      const walkMins = Number(s.walkMiamiToBus) || 4;
-      const mtrTransfer = Number(s.mtrBufferMins) || 18;
-      const defs = [
-        {
-          id: 'commute_5R',
-          operator: '九巴',
-          opClass: 'op-kmb',
-          number: '5R',
-          stop: '天璽．海, 承豐道',
-          note: '往觀塘轉港鐵至鰂魚涌',
-          fare: '$7.0',
-          walkMins,
-          rideMins: 10 + mtrTransfer,
-          arriveLabel: '約抵鰂魚涌',
-          showDepartPill: true,
-          excludeFromFastest: false
-        },
-        {
-          id: 'commute_86',
-          operator: '小巴',
-          opClass: 'op-gmb',
-          number: '86',
-          stop: '天璽．海, 承豐道',
-          note: '往九龍灣轉港鐵至鰂魚涌',
-          fare: '$7.1',
-          walkMins,
-          rideMins: 6 + mtrTransfer,
-          arriveLabel: '約抵鰂魚涌',
-          showDepartPill: true,
-          excludeFromFastest: false
-        }
-      ];
-      return evaluateRouteGroup(defs, 'commute', undefined, now);
-    }
-
-    function getDailyCards(now) {
-      const s = state.settings;
-      const isOut = state.dailyDir === 'out';
-      const walkCullinan = Number(s.walkCullinanDaily) || 4;
-      const walkOneVic = Number(s.walkOneVictoria) || 4;
-      const walkHarbour = Number(s.walkHarbour) || 5;
-      const homeWalk = state.homeWalkMode === 'at_stop' ? 0 : (Number(s.walkKaiTakMtr) || 5);
-
-      if (isOut) {
-        const defs = [
-          {
-            id: 'out_22D',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '22D',
-            stop: '天璽．海, 承豐道',
-            note: null,
-            fare: '$7.3',
-            walkMins: walkCullinan,
-            rideMins: 13,
-            arriveLabel: '約抵啟德站',
-            showDepartPill: true,
-            excludeFromFastest: false,
-            isTstExpress: false
-          },
-          {
-            id: 'out_22S',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '22S',
-            stop: '天璽．海, 承豐道',
-            note: '先經宋皇臺 → 後到啟德',
-            fare: '$7.3',
-            walkMins: walkCullinan,
-            rideMins: 17,
-            arriveLabel: '約抵啟德站',
-            showDepartPill: true,
-            excludeFromFastest: false,
-            isTstExpress: false
-          },
-          {
-            id: 'out_22X',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '22X',
-            stop: '維港1號',
-            note: null,
-            fare: '$7.3',
-            walkMins: walkOneVic,
-            rideMins: 11,
-            arriveLabel: '約抵啟德站',
-            showDepartPill: true,
-            excludeFromFastest: false,
-            isTstExpress: false
-          },
-          {
-            id: 'out_20X',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '20X',
-            stop: '維港．灣畔, 承豐道',
-            note: '往尖沙咀特快',
-            fare: '$8.9',
-            walkMins: walkHarbour,
-            rideMins: 22,
-            arriveLabel: '約抵尖沙咀',
-            showDepartPill: true,
-            excludeFromFastest: true,
-            isTstExpress: true
-          }
-        ];
-        return evaluateRouteGroup(defs, 'daily', 'out', now);
-      } else {
-        const defs = [
-          {
-            id: 'home_22X',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '22X',
-            stop: '啟德 - 港鐵 A 出口；沐安街',
-            note: '往維港1號',
-            fare: '$7.3',
-            walkMins: homeWalk,
-            rideMins: 6,
-            arriveLabel: '返到 Miami Quay',
-            showDepartPill: false,
-            excludeFromFastest: false
-          },
-          {
-            id: 'home_22D',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '22D',
-            stop: '啟德 - 港鐵 A 出口；沐安街',
-            note: null,
-            fare: '$7.3',
-            walkMins: homeWalk,
-            rideMins: 6,
-            arriveLabel: '返到 Miami Quay',
-            showDepartPill: false,
-            excludeFromFastest: false
-          },
-          {
-            id: 'home_22S',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '22S',
-            stop: '啟德 - 港鐵 A 出口；沐安街',
-            note: null,
-            fare: '$7.3',
-            walkMins: homeWalk,
-            rideMins: 7,
-            arriveLabel: '返到 Miami Quay',
-            showDepartPill: false,
-            excludeFromFastest: false
-          },
-          {
-            id: 'home_20X',
-            operator: '城巴',
-            opClass: 'op-ctb',
-            number: '20X',
-            stop: '啟德 - 港鐵 A 出口；沐安街',
-            note: null,
-            fare: '$7.3',
-            walkMins: homeWalk,
-            rideMins: 6,
-            arriveLabel: '返到 Miami Quay',
-            showDepartPill: false,
-            excludeFromFastest: false
-          }
-        ];
-        return evaluateRouteGroup(defs, 'daily', 'home', now);
-      }
+      return evaluated;
     }
 
     // =========================================================================
-    // 5. UI RENDERERS
+    // 5. UI RENDERING FUNCTIONS
     // =========================================================================
-    function renderLockedBanner(now) {
-      const wrap = document.getElementById('lockedBannerWrap');
-      // Only show if user explicitly locked a route inside the CURRENT active tab & direction
-      if (!state.locked || state.locked.tab !== state.activeTab) {
-        wrap.style.display = 'none';
-        wrap.innerHTML = '';
+    function renderLockedBanner(evaluatedRoutes, now) {
+      const bannerEl = document.getElementById('lockedBanner');
+      const lockedRoute = evaluatedRoutes.find(r => r.isLocked);
+
+      if (!lockedRoute || state.activeTab === 'settings') {
+        bannerEl.classList.add('hidden');
+        bannerEl.innerHTML = '';
         return;
       }
 
-      if (state.activeTab === 'daily' && state.locked.dir !== state.dailyDir) {
-        wrap.style.display = 'none';
-        wrap.innerHTML = '';
-        return;
-      }
+      const nowMs = now.getTime();
+      const minsLeft = getCeilMinutes(lockedRoute.activeTrip.getTime(), nowMs);
+      const busCountdownText = minsLeft <= 0 ? '即將開車' : `仲有 ${minsLeft} 分鐘開車`;
+      const leaveMinsLeft = getCeilMinutes(lockedRoute.suggestedLeave.getTime(), nowMs);
 
-      const cards = state.activeTab === 'commute' ? getCommuteCards(now) : getDailyCards(now);
-      const active = cards.find(c => c.isLocked);
-      if (!active) {
-        wrap.style.display = 'none';
-        wrap.innerHTML = '';
-        return;
-      }
-
-      const minsLeft = diffMinsCeil(active.boardTime, now);
-      const headline = minsLeft < 1 ? '即將開車' : `仲有 ${minsLeft} 分鐘開車`;
-      const isHome = state.activeTab === 'daily' && state.dailyDir === 'home';
-
-      let sublineHtml = '';
-      if (isHome) {
-        sublineHtml = `<div class="mt-1 text-xs font-bold tabular" style="color: var(--gold);">預計 ${fmtTime(active.arriveDest)} 返到 Miami Quay</div>`;
-      } else if (active.isUrgentLeave) {
-        sublineHtml = `
-          <div class="mt-1.5 flex items-center gap-2 tabular">
-            <span class="leave-pill-urgent text-xs font-black px-2.5 py-0.5 rounded-full">立即出門</span>
-            <span class="text-xs font-bold" style="color: #f87171;">步行約 ${active.walkMins} 分鐘</span>
+      let rightLeaveBoxHtml = '';
+      if (!lockedRoute.showLeavePill) {
+        rightLeaveBoxHtml = `
+          <div class="sub-pill rounded-xl px-3 py-2 text-right shrink-0">
+            <div class="text-xs font-black" style="color: var(--text-primary);">已在車站等車</div>
+            <div class="text-[11px] font-bold mt-0.5" style="color: var(--text-secondary);">無需步行時間</div>
+          </div>
+        `;
+      } else if (lockedRoute.isUrgentLeave) {
+        rightLeaveBoxHtml = `
+          <div class="urgent-pill rounded-xl px-3 py-2 text-right shrink-0">
+            <div class="text-sm font-black leading-tight">立即出門</div>
+            <div class="text-[10px] font-bold opacity-95 mt-0.5 tabular-nums">已過建議時間 · 趕得切跑過去</div>
           </div>
         `;
       } else {
-        sublineHtml = `<div class="mt-1 text-xs font-bold tabular" style="color: var(--gold);">建議 ${fmtTime(active.suggestedLeave)} 出門 · 步行約 ${active.walkMins} 分鐘</div>`;
+        rightLeaveBoxHtml = `
+          <div class="gold-pill rounded-xl px-3 py-2 text-right shrink-0 shadow-sm">
+            <div class="text-sm font-black leading-tight tabular-nums">建議 ${fmtHHMM(lockedRoute.suggestedLeave)} 出門</div>
+            <div class="text-[11px] font-extrabold opacity-85 mt-0.5 tabular-nums">仲有 ${leaveMinsLeft} 分鐘出門</div>
+          </div>
+        `;
       }
 
-      wrap.style.display = 'block';
-      wrap.innerHTML = `
-        <div class="locked-banner">
+      bannerEl.classList.remove('hidden');
+      bannerEl.innerHTML = `
+        <div class="banner-card p-3.5">
+          <!-- Top Row: Route Number + Stop + Controls -->
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="banner-num">${active.number}</span>
-              <span class="text-xs font-bold truncate" style="color: var(--text-muted);">${active.stop}</span>
+              <span class="gold-pill text-base font-black px-2.5 py-1 rounded-xl leading-none shrink-0">${lockedRoute.number}</span>
+              <span class="text-xs font-bold truncate" style="color: var(--text-secondary);">${lockedRoute.stop}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="bannerNextBtn" type="button" class="banner-action-btn">下一班</button>
-              <button id="bannerUnlockBtn" type="button" class="banner-action-btn">取消鎖定</button>
+              <button type="button" id="cycleTripBtn" class="sub-pill text-xs font-extrabold px-2.5 py-1 rounded-full active:scale-95 transition">下一班</button>
+              <button type="button" id="unlockBtn" class="sub-pill text-xs font-extrabold px-2.5 py-1 rounded-full active:scale-95 transition">取消鎖定</button>
             </div>
           </div>
-          <div class="mt-2 text-2xl font-black tracking-tight leading-tight tabular">${headline}</div>
-          ${sublineHtml}
+
+          <!-- Dual-Column Row: Bus Departure Countdown (Left) + Leave Home Time (Right) -->
+          <div class="mt-2.5 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="text-[23px] sm:text-[26px] font-black tracking-tight leading-tight tabular-nums" style="color: var(--text-primary);">
+                ${busCountdownText}
+              </div>
+              <div class="text-xs font-bold mt-1 tabular-nums" style="color: var(--text-secondary);">
+                ${fmtHHMM(lockedRoute.activeTrip)} 開車 · 步行約 ${lockedRoute.walkMins} 分鐘
+              </div>
+            </div>
+            ${rightLeaveBoxHtml}
+          </div>
         </div>
       `;
 
-      document.getElementById('bannerNextBtn').onclick = () => {
-        const total = Math.max(1, active.upcomingTrips.length);
-        state.locked.tripOffset = ((state.locked.tripOffset || 0) + 1) % total;
-        renderAll();
+      document.getElementById('cycleTripBtn').onclick = (e) => {
+        e.stopPropagation();
+        if (!state.locked) return;
+        const maxTrips = Math.max(1, lockedRoute.trips.length);
+        state.locked.tripOffset = (state.locked.tripOffset + 1) % maxTrips;
+        renderApp();
       };
 
-      document.getElementById('bannerUnlockBtn').onclick = () => {
+      document.getElementById('unlockBtn').onclick = (e) => {
+        e.stopPropagation();
         state.locked = null;
-        renderAll();
+        renderApp();
         showToast('已取消鎖定');
       };
     }
 
-    function renderRouteCard(card, now) {
-      const isExpanded = card.isLocked || Boolean(state.expandedDrawers[card.id]);
-      const trips = card.upcomingTrips || [];
-      const total = Math.max(1, trips.length);
+    function renderRouteCard(route, now) {
+      const nowMs = now.getTime();
+      const isExpanded = route.isLocked || Boolean(state.expandedDrawers[route.key]);
 
-      const nextTrip = trips[(card.displayIdx + 1) % total];
-      const nextNextTrip = trips.length > 2 ? trips[(card.displayIdx + 2) % total] : null;
-      const prevTrip = card.etaObj.prevTrip || addMins(card.boardTime, -15);
-      const prevAgo = diffMinsFloor(now, prevTrip);
+      const nextTrip = route.trips[(route.tripOffset + 1) % route.trips.length];
+      const nextNextTrip = route.trips.length > 2 ? route.trips[(route.tripOffset + 2) % route.trips.length] : null;
+      const prevAgo = route.prevTrip ? getFloorMinutesAgo(route.prevTrip.getTime(), nowMs) : 10;
 
-      const walkMeta = card.walkMins > 0 ? `步行 ${card.walkMins} 分` : '已喺車站 0 分';
-      const cardClasses = [
-        'route-card',
-        card.isLocked ? 'is-locked' : (card.isFastest ? 'is-fastest' : '')
-      ].filter(Boolean).join(' ');
-
-      const departBadgeHtml = !card.showDepartPill
-        ? ''
-        : (card.isUrgentLeave
-            ? `<div class="mt-1.5 leave-pill-urgent text-xs font-black px-3 py-1 rounded-full">立即出門</div>`
-            : `<div class="mt-1.5 leave-pill-gold text-xs font-black px-2.5 py-1 rounded-full">建議 ${fmtTime(card.suggestedLeave)} 出門</div>`);
+      const leaveActionHtml = !route.showLeavePill
+        ? `<span class="sub-pill text-[11px] font-bold px-2.5 py-1 rounded-full mt-1.5 inline-block">已到達車站</span>`
+        : route.isUrgentLeave
+          ? `<span class="urgent-pill text-xs px-3 py-1 rounded-full mt-1.5 inline-block">立即出門</span>`
+          : `<span class="gold-pill text-xs px-2.5 py-1 rounded-full mt-1.5 inline-block tabular-nums">建議 ${fmtHHMM(route.suggestedLeave)} 出門</span>`;
 
       return `
-        <article class="${cardClasses}" data-card-id="${card.id}">
+        <article class="surface-card ${route.isLocked ? 'locked-card' : ''} p-3.5 cursor-pointer select-none" data-route-key="${route.key}">
           <div class="flex items-start justify-between gap-2.5">
-            <!-- Left Column: Zero Wasted Space -->
-            <div class="min-w-0 flex-1 flex flex-col items-start">
-              <div class="flex items-center flex-wrap gap-1.5">
-                <span class="${card.opClass} text-[11px] font-black px-1.5 py-0.5 rounded-md leading-tight">${card.operator}</span>
-                <span class="text-xl font-black tracking-tight leading-none">${card.number}</span>
-                ${card.isFastest ? `<span class="tag-fastest text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-none">最快</span>` : ''}
-                ${card.isLocked ? `<span class="tag-locked text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-none">已鎖定</span>` : ''}
+            <!-- Left Column: Operator + Route Number + Stop Directly Below + Condensed Metadata -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="${route.opColor} text-[11px] font-black px-2 py-0.5 rounded-md leading-tight">${route.operator}</span>
+                <span class="text-[22px] font-black tracking-tight leading-none tabular-nums">${route.number}</span>
+                ${route.isFastest ? `<span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none">最快</span>` : ''}
+                ${route.isLocked ? `<span class="stop-badge text-[11px] font-bold px-2 py-0.5 rounded-full leading-none">已鎖定</span>` : ''}
               </div>
 
-              <div class="stop-pill mt-1.5 max-w-full text-xs font-bold px-2.5 py-0.5 rounded-full truncate">
-                上車：${card.stop}
+              <!-- Boarding Stop Directly Underneath Route Number -->
+              <div class="mt-1.5">
+                <span class="stop-badge inline-block text-xs font-bold px-2.5 py-0.5 rounded-lg leading-snug max-w-full truncate">
+                  上車：${route.stop}
+                </span>
               </div>
-              ${card.note ? `<div class="note-pill mt-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full leading-tight">${card.note}</div>` : ''}
 
-              <div class="mt-1.5 text-[11px] font-semibold truncate max-w-full" style="color: var(--text-muted);">
-                <span style="color: var(--green-text);" class="font-extrabold">${card.etaObj.source}</span> · 車費 ${card.fare} · ${walkMeta}
+              ${route.extraTag ? `
+                <div class="mt-1">
+                  <span class="gold-outline-pill inline-block text-[11px] px-2 py-0.5 rounded-md leading-tight">${route.extraTag}</span>
+                </div>
+              ` : ''}
+
+              <!-- Single Condensed Metadata Line -->
+              <div class="mt-1.5 text-[11px] font-semibold truncate" style="color: var(--text-secondary);">
+                <span class="${route.isLive ? 'text-emerald-400 font-bold' : ''}">${route.sourceLabel}</span> · 車費 $${route.fare} · 步行 ${route.walkMins} 分 · 車程 ${route.totalRideMins} 分
               </div>
             </div>
 
-            <!-- Right Column -->
-            <div class="shrink-0 flex flex-col items-end text-right tabular">
-              <div class="text-xl font-black leading-none">${fmtTime(card.boardTime)} <span class="text-xs font-extrabold">開車</span></div>
-              <div class="mt-0.5 text-[11px] font-semibold" style="color: var(--text-muted);">（等 ${card.waitMins} 分）</div>
-              <div class="mt-1 text-xs font-extrabold">${fmtTime(card.arriveDest)} <span class="text-[11px] font-medium" style="color: var(--text-muted);">${card.arriveLabel}</span></div>
-              ${departBadgeHtml}
+            <!-- Right Column: Departure Time, Wait Mins, Est Arrival, Leave Badge -->
+            <div class="text-right shrink-0 flex flex-col items-end">
+              <div class="text-[21px] font-black leading-none tabular-nums">
+                ${fmtHHMM(route.activeTrip)} <span class="text-xs font-extrabold" style="color: var(--text-secondary);">開車</span>
+              </div>
+              <div class="text-xs font-bold mt-1 tabular-nums" style="color: var(--text-secondary);">
+                （等 ${route.waitMins} 分）
+              </div>
+              <div class="text-xs font-extrabold mt-0.5 tabular-nums" style="color: var(--text-primary);">
+                ${fmtHHMM(route.estArrival)} <span class="font-semibold" style="color: var(--text-secondary);">${route.destLabel}</span>
+              </div>
+              ${leaveActionHtml}
             </div>
           </div>
 
-          <!-- Schedule Drawer -->
+          <!-- Schedule Drawer (Expanded if locked or toggled open) -->
           ${isExpanded ? `
-            <div class="mt-2 pt-2 flex flex-col gap-1 text-xs tabular" style="border-top: 1px solid var(--border-subtle); color: var(--text-muted);">
-              <div class="flex items-center justify-between gap-2 font-normal">
+            <div class="mt-2.5 pt-2.5 text-xs space-y-1 tabular-nums" style="border-top: 1px solid var(--border-subtle); color: var(--text-muted);">
+              <div class="flex justify-between">
                 <span>上一班開車：</span>
-                <span>${fmtTime(prevTrip)}（約 ${prevAgo} 分鐘前開出）</span>
+                <span>${fmtHHMM(route.prevTrip)}（約 ${prevAgo} 分鐘前開出）</span>
               </div>
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex justify-between" style="color: var(--text-secondary);">
                 <span>下一班 (API)：</span>
-                <span class="font-bold" style="color: var(--text-main);">${nextTrip ? `${fmtTime(nextTrip)}（等 ${diffMinsCeil(nextTrip, now)} 分）` : '暫無後續實時班次'}</span>
+                <span class="font-bold">${nextTrip ? `${fmtHHMM(nextTrip)}（等 ${getCeilMinutes(nextTrip.getTime(), nowMs)} 分）` : '暫無資料'}</span>
               </div>
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex justify-between" style="color: var(--text-secondary);">
                 <span>再下一班 (API)：</span>
-                <span class="font-bold" style="color: var(--text-main);">${nextNextTrip ? `${fmtTime(nextNextTrip)}（等 ${diffMinsCeil(nextNextTrip, now)} 分）` : '暫無後續實時班次'}</span>
+                <span class="font-bold">${nextNextTrip ? `${fmtHHMM(nextNextTrip)}（等 ${getCeilMinutes(nextNextTrip.getTime(), nowMs)} 分）` : '暫無資料'}</span>
               </div>
             </div>
           ` : ''}
 
-          <!-- Footer -->
-          <div class="mt-2 pt-1.5 flex items-center justify-between text-[11px]" style="border-top: 1px solid var(--border-subtle);">
-            <span class="font-semibold" style="color: ${card.isLocked ? 'var(--sky-text)' : 'var(--text-dim)'};">
-              ${card.isLocked ? '已鎖定置頂' : '點擊卡片鎖定路線'}
+          <!-- Card Footer (Locked card has NO collapse button on bottom-right) -->
+          <div class="mt-2 pt-2 flex items-center justify-between text-[11px]" style="border-top: 1px solid var(--border-subtle);">
+            <span class="font-bold" style="color: ${route.isLocked ? 'var(--lock-border)' : 'var(--text-muted)'};">
+              ${route.isLocked ? '已鎖定置頂' : '點擊卡片鎖定路線'}
             </span>
-            ${!card.isLocked ? `
-              <button type="button" class="drawer-toggle-btn" data-drawer-id="${card.id}">
+            ${route.isLocked ? '' : `
+              <button type="button" class="drawer-toggle-btn sub-pill font-bold px-2.5 py-0.5 rounded-full active:scale-95 transition" data-drawer-key="${route.key}">
                 ${isExpanded ? '收起班次明細 ▴' : '展開班次明細 ▾'}
               </button>
-            ` : ''}
+            `}
           </div>
         </article>
       `;
     }
 
-    function getTargetMeetingDate(now) {
-      const timeStr = state.meetingMode === 'custom' ? (state.customMeeting || '09:30') : state.meetingMode;
-      const [hh, mm] = timeStr.split(':').map(Number);
-      const target = new Date(now);
-      target.setHours(hh || 9, mm || 30, 0, 0);
-      if (target.getTime() < now.getTime() - 3600000) {
-        target.setDate(target.getDate() + 1);
+    function renderCommuteTab(evaluatedRoutes, now) {
+      const s = state.settings;
+      const targetStr = state.meetingPreset === 'custom' ? state.customMeetingTime : state.meetingPreset;
+      const [hh, mm] = (targetStr || '09:30').split(':').map(Number);
+
+      const meetingDate = new Date(now);
+      meetingDate.setHours(hh || 9, mm || 30, 0, 0);
+      if (meetingDate.getTime() < now.getTime() - 3600000) {
+        meetingDate.setDate(meetingDate.getDate() + 1);
       }
-      return target;
-    }
 
-    function renderCommuteTab(now) {
-      const cards = getCommuteCards(now);
-      const fastest = cards.find(c => c.isFastest) || cards[0];
-      const meetingDate = getTargetMeetingDate(now);
-      const prepMins = Number(state.settings.meetingPrepMins) || 5;
+      const diffMs = Math.max(0, meetingDate.getTime() - now.getTime());
+      const diffTotalMins = Math.floor(diffMs / 60000);
+      const hrs = Math.floor(diffTotalMins / 60);
+      const mins = diffTotalMins % 60;
 
-      const minsLeft = Math.max(0, Math.floor((meetingDate.getTime() - now.getTime()) / 60000));
-      const hrs = Math.floor(minsLeft / 60);
-      const rem = minsLeft % 60;
-      const countdownStr = minsLeft === 0
-        ? `目標開會 ${fmtTime(meetingDate)} 已到`
-        : (hrs > 0 ? `距離 ${fmtTime(meetingDate)} 仲有 ${hrs} 小時 ${rem} 分` : `距離 ${fmtTime(meetingDate)} 仲有 ${rem} 分鐘`);
+      const breakfastExtra = Number(s.breakfastMins) || 8;
+      const fastestRoute = evaluatedRoutes.find(r => r.isFastest) || evaluatedRoutes[0];
+      const totalDoorToDoor = fastestRoute
+        ? (fastestRoute.walkMins + fastestRoute.totalRideMins + (Number(s.meetingPrepMins) || 5))
+        : (32 + (state.includeBreakfast ? breakfastExtra : 0));
+      const idealLeaveDate = addMinutes(meetingDate, -totalDoorToDoor);
+      const isMeetingUrgent = now.getTime() >= idealLeaveDate.getTime();
 
-      const idealLeave = addMins(meetingDate, -(fastest.rideMins + fastest.walkMins + prepMins));
-      const isMeetingUrgent = now.getTime() >= idealLeave.getTime();
+      const activeEvalRoute = evaluatedRoutes.find(r => r.isLocked) || fastestRoute;
+      const estOfficeArr = activeEvalRoute
+        ? activeEvalRoute.estArrival
+        : addMinutes(now, (Number(s.walkMiamiToBus) || 4) + (Number(s.ride86) || 6) + getPostBusCommuteMins());
+      const marginMins = Math.round((meetingDate.getTime() - estOfficeArr.getTime()) / 60000);
+
+      let statusEvalHtml = '';
+      if (marginMins >= 0) {
+        const marginHrs = Math.floor(marginMins / 60);
+        const marginRemMins = marginMins % 60;
+        const marginStr = marginHrs > 0 ? `${marginHrs} 小時 ${marginRemMins} 分` : `${marginRemMins} 分鐘`;
+        statusEvalHtml = `
+          <div class="mt-2.5 pt-2.5 flex items-center justify-between gap-2 text-xs tabular-nums" style="border-top: 1px solid var(--border-subtle);">
+            <span style="color: var(--text-secondary);">
+              若搭 <strong style="color: var(--text-primary);">${activeEvalRoute ? activeEvalRoute.number : '最快路線'}</strong>，預計 <strong style="color: var(--text-primary);">${fmtHHMM(estOfficeArr)}</strong> 抵公司
+            </span>
+            <span class="text-emerald-400 font-black shrink-0">比 ${pad2(hh)}:${pad2(mm)} 早到 ${marginStr}</span>
+          </div>
+        `;
+      } else {
+        const lateMins = Math.abs(marginMins);
+        const lateHrs = Math.floor(lateMins / 60);
+        const lateRemMins = lateMins % 60;
+        const lateStr = lateHrs > 0 ? `${lateHrs} 小時 ${lateRemMins} 分` : `${lateRemMins} 分鐘`;
+        statusEvalHtml = `
+          <div class="mt-2.5 pt-2.5 flex items-center justify-between gap-2 text-xs tabular-nums" style="border-top: 1px solid var(--border-subtle);">
+            <span style="color: var(--text-secondary);">
+              若搭 <strong style="color: var(--text-primary);">${activeEvalRoute ? activeEvalRoute.number : '最快路線'}</strong>，預計 <strong style="color: var(--text-primary);">${fmtHHMM(estOfficeArr)}</strong> 抵公司
+            </span>
+            <span class="text-red-400 font-black shrink-0">比 ${pad2(hh)}:${pad2(mm)} 遲到 ${lateStr}</span>
+          </div>
+        `;
+      }
+
       const presets = ['09:00', '09:30', '10:00', '10:30', '11:00'];
 
       return `
-        <section class="panel-box">
-          <div class="flex items-center justify-between gap-2">
+        <!-- Meeting & Office Arrival Card -->
+        <section class="surface-card p-3.5">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-[11px] font-bold" style="color: var(--text-muted);">Miami Quay → 鰂魚涌辦公室</div>
-              <div class="text-sm font-black mt-0.5 tabular">${countdownStr}</div>
+              <div class="text-xs font-bold" style="color: var(--text-secondary);">Miami Quay → 鰂魚涌辦公室</div>
+              <div class="text-[17px] font-black mt-0.5 tabular-nums">
+                距離 ${pad2(hh)}:${pad2(mm)} 仲有 ${hrs > 0 ? `${hrs} 小時 ` : ''}${mins} 分
+              </div>
             </div>
             ${isMeetingUrgent
-              ? `<span class="leave-pill-urgent text-xs font-black px-3 py-1.5 rounded-full shrink-0 tabular">立即出門</span>`
-              : `<span class="leave-pill-gold text-xs font-black px-3 py-1.5 rounded-full shrink-0 tabular">建議 ${fmtTime(idealLeave)} 出門</span>`
+              ? `<span class="urgent-pill text-xs px-3 py-1.5 rounded-full shrink-0">立即出門</span>`
+              : `<span class="gold-pill text-xs px-3 py-1.5 rounded-full shrink-0 tabular-nums">建議 ${fmtHHMM(idealLeaveDate)} 出門</span>`
             }
           </div>
 
-          <div class="grid grid-cols-6 gap-1 mt-2.5">
+          <!-- Interactive Breakfast / Coffee Buffer Toggle -->
+          <div class="mt-2.5 flex items-center justify-between gap-2">
+            <button type="button" id="breakfastToggleBtn"
+              class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition active:scale-[0.99] ${state.includeBreakfast ? 'gold-pill' : 'sub-pill'}">
+              <span>☕ 買早餐 / 咖啡 (+${breakfastExtra} 分鐘)</span>
+              <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${state.includeBreakfast ? 'bg-black/15' : 'bg-white/5'}">
+                ${state.includeBreakfast ? `已計入 (+${breakfastExtra} 分)` : '未計入'}
+              </span>
+            </button>
+          </div>
+
+          <!-- Meeting Time Quick Presets + Custom Time Picker -->
+          <div class="grid grid-cols-6 gap-1.5 mt-2.5">
             ${presets.map(t => `
-              <button type="button" class="preset-chip tabular ${state.meetingMode === t ? 'active' : ''}" data-meeting-mode="${t}">
+              <button type="button" class="meeting-chip py-1.5 rounded-xl text-xs font-extrabold tabular-nums transition ${state.meetingPreset === t ? 'gold-pill' : 'sub-pill'}" data-preset="${t}">
                 ${t}
               </button>
             `).join('')}
-            <input id="customMeetingInput" type="time" class="time-input tabular" value="${state.customMeeting}" />
+            <input type="time" id="customMeetingInput" value="${state.customMeetingTime}"
+              class="rounded-xl text-[11px] font-extrabold text-center px-1 py-1 tabular-nums ${state.meetingPreset === 'custom' ? 'gold-pill' : 'sub-pill'}" />
           </div>
+
+          <!-- Real-Time Office Arrival & Meeting Countdown Evaluation Bar -->
+          ${statusEvalHtml}
         </section>
 
-        ${cards.map(c => renderRouteCard(c, now)).join('')}
+        <!-- Commute Routes -->
+        <div class="flex flex-col gap-2.5">
+          ${evaluatedRoutes.map(r => renderRouteCard(r, now)).join('')}
+        </div>
       `;
     }
 
-    function renderDailyTab(now) {
+    function renderDailyTab(evaluatedRoutes, now) {
       const isOut = state.dailyDir === 'out';
-      const cards = getDailyCards(now);
+      const walkExitA = Number(state.settings.walkKaiTakMtr) || 5;
 
-      let cardsHtml = '';
-      if (isOut) {
-        const pinnedTst = cards.find(c => c.isTstExpress && c.isLocked);
-        const mainCards = cards.filter(c => !c.isTstExpress || c.isLocked);
-        const tstCards = cards.filter(c => c.isTstExpress && !c.isLocked);
-
-        cardsHtml = `
-          ${mainCards.map(c => renderRouteCard(c, now)).join('')}
-          ${!pinnedTst && tstCards.length > 0 ? `
-            <div class="section-divider">尖沙咀特快專區</div>
-            ${tstCards.map(c => renderRouteCard(c, now)).join('')}
-          ` : ''}
-        `;
-      } else {
-        cardsHtml = cards.map(c => renderRouteCard(c, now)).join('');
-      }
+      const kaitakRoutes = isOut ? evaluatedRoutes.filter(r => r.section !== 'tst' || r.isLocked) : evaluatedRoutes;
+      const tstRoutes = isOut ? evaluatedRoutes.filter(r => r.section === 'tst' && !r.isLocked) : [];
 
       return `
-        <section class="panel-box">
+        <!-- Direction Toggle -->
+        <section class="surface-card p-2">
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="seg-btn ${isOut ? 'active-gold' : ''}" data-dir="out">出啟德</button>
-            <button type="button" class="seg-btn ${!isOut ? 'active-gold' : ''}" data-dir="home">返屋企</button>
+            <button type="button" class="dir-btn py-2.5 rounded-xl text-sm font-black transition ${isOut ? 'gold-pill' : 'sub-pill'}" data-dir="out">
+              出啟德
+            </button>
+            <button type="button" class="dir-btn py-2.5 rounded-xl text-sm font-black transition ${!isOut ? 'gold-pill' : 'sub-pill'}" data-dir="home">
+              返屋企
+            </button>
           </div>
+
           ${!isOut ? `
             <div class="grid grid-cols-2 gap-2 mt-2">
-              <button type="button" class="sub-seg-btn ${state.homeWalkMode === 'at_stop' ? 'active-sky' : ''}" data-home-walk="at_stop">
-                已喺車站 (0m)
+              <button type="button" class="home-walk-btn py-1.5 px-2 rounded-xl text-xs font-extrabold transition ${state.homeWalkMode === 'exitA' ? 'gold-outline-pill' : 'sub-pill'}" data-walk-mode="exitA">
+                啟德港鐵 A 出口步行 (${walkExitA} 分鐘)
               </button>
-              <button type="button" class="sub-seg-btn ${state.homeWalkMode === 'mtr' ? 'active-sky' : ''}" data-home-walk="mtr">
-                由港鐵站行過去 (${state.settings.walkKaiTakMtr}m)
+              <button type="button" class="home-walk-btn py-1.5 px-2 rounded-xl text-xs font-extrabold transition ${state.homeWalkMode === 'atStop' ? 'gold-outline-pill' : 'sub-pill'}" data-walk-mode="atStop">
+                已在車站 (0 分鐘)
               </button>
             </div>
           ` : ''}
         </section>
 
-        ${cardsHtml}
-      `;
-    }
+        <!-- Primary Routes -->
+        <div class="flex flex-col gap-2.5">
+          ${kaitakRoutes.map(r => renderRouteCard(r, now)).join('')}
+        </div>
 
-    function renderBreakfastTab() {
-      const spots = [
-        {
-          name: 'Tong Chong Kitchen 糖廠小廚',
-          area: '鰂魚涌 · 太古坊一座 / 糖廠街',
-          desc: '平日朝早熱食及三文治快線，建議抵站前 10 分鐘手機下單自取。',
-          tag: '預留 8 分鐘取餐',
-          url: 'https://www.taikooplace.com'
-        },
-        {
-          name: 'Pret A Manger',
-          area: '鰂魚涌 · 港島東中心 / 德宏大廈',
-          desc: '即磨咖啡配牛角包／法包，出閘步行 2 分鐘即買即走。',
-          tag: '預留 4 分鐘',
-          url: 'https://www.pret.hk'
-        },
-        {
-          name: 'McDonald’s 麥當勞 App 自取',
-          area: '鰂魚涌 · 海光街 / 華蘭路分店',
-          desc: '港鐵出站前 5 分鐘手機落單，免排隊直接取餐。',
-          tag: '預留 5 分鐘',
-          url: 'https://www.mcdonalds.com.hk'
-        },
-        {
-          name: 'Pacific Coffee / Starbucks',
-          area: '鰂魚涌太古坊 / 啟德 AIRSIDE',
-          desc: '支援 Mobile Order 預先下單，返工或週末出啟德均適用。',
-          tag: '預留 6 分鐘',
-          url: 'https://www.pacificcoffee.com'
-        }
-      ];
-
-      return `
-        <section class="panel-box flex items-center justify-between gap-2">
-          <div>
-            <div class="text-sm font-black">鰂魚涌早餐 & 咖啡快線</div>
-            <div class="text-[11px] font-bold mt-0.5" style="color: var(--text-muted);">預設飲品備註已套用</div>
+        ${tstRoutes.length > 0 ? `
+          <div class="flex items-center gap-2 px-1 pt-1">
+            <div class="h-px flex-1" style="background-color: var(--border-card);"></div>
+            <span class="text-[11px] font-extrabold" style="color: var(--text-muted);">尖沙咀方向特快</span>
+            <div class="h-px flex-1" style="background-color: var(--border-card);"></div>
           </div>
-          <span class="leave-pill-gold text-xs font-black px-3 py-1 rounded-full">少甜 30% · 走冰</span>
-        </section>
-
-        ${spots.map(s => `
-          <div class="panel-box">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-black">${s.name}</span>
-              <span class="tag-fastest text-[11px] font-extrabold px-2 py-0.5 rounded-full">${s.tag}</span>
-            </div>
-            <div class="text-xs font-bold mt-1" style="color: var(--sky-text);">${s.area}</div>
-            <div class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">${s.desc}</div>
-            <div class="mt-2 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold px-2 py-1 rounded-md" style="background: var(--bg-sub); border: 1px solid var(--border-card); color: var(--text-muted);">飲品偏好：少甜 30% · 走冰</span>
-              <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="leave-pill-gold text-[11px] font-black px-2.5 py-1 rounded-full no-underline">開啟訂餐</a>
-            </div>
+          <div class="flex flex-col gap-2.5">
+            ${tstRoutes.map(r => renderRouteCard(r, now)).join('')}
           </div>
-        `).join('')}
+        ` : ''}
       `;
     }
 
     function renderSettingsTab() {
       const s = state.settings;
-      const fields = [
-        { key: 'walkMiamiToBus', label: '屋企行去 5R / 86 站（分鐘）', min: 1, max: 15 },
-        { key: 'walkCullinanDaily', label: '屋企行去天璽．海 22D / 22S（分鐘）', min: 1, max: 15 },
-        { key: 'walkOneVictoria', label: '屋企行去維港1號 22X（分鐘）', min: 1, max: 15 },
-        { key: 'walkHarbour', label: '屋企行去維港．灣畔 20X（分鐘）', min: 1, max: 20 },
-        { key: 'walkKaiTakMtr', label: '啟德港鐵 A 出口行去巴士站（分鐘）', min: 1, max: 15 },
-        { key: 'mtrBufferMins', label: '轉車及港鐵往鰂魚涌車程（分鐘）', min: 10, max: 40 },
-        { key: 'meetingPrepMins', label: '開會前預留緩衝時間（分鐘）', min: 0, max: 20 }
+      const syncText = state.lastSyncTime ? fmtHHMMSS(state.lastSyncTime) : '尚未同步';
+
+      const walkRows = [
+        { key: 'walkMiamiToBus', label: '1. 返工 5R / 86（天璽．海）步行（分鐘）' },
+        { key: 'walkMiamiQuayDaily', label: '2. 日常 22D / 22X（Miami Quay / 維港1號）步行（分鐘）' },
+        { key: 'walkCullinanDaily', label: '3. 日常 22D / 22S / 22X（天璽．海）步行（分鐘）' },
+        { key: 'walkHarbour', label: '4. 日常 20X（維港．灣畔）步行（分鐘）' },
+        { key: 'walkKaiTakMtr', label: '5. 返屋企（啟德港鐵 A 出口）步行（分鐘）' },
+        { key: 'walkHomeToDoor', label: '6. 返屋企落車步行至大堂（分鐘）' }
       ];
 
-      return `
-        <section class="panel-box">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-black">個人步行與車程參數</span>
-            <button id="resetSettingsBtn" type="button" class="pill-btn">重設預設值</button>
+      const rideRows = [
+        { key: 'ride5R', label: '7. 5R 往牛頭角 / 觀塘站車程（分鐘）' },
+        { key: 'ride86', label: '8. 86 小巴往九龍灣站車程（分鐘）' },
+        { key: 'ride22DMiamiQuay', label: '9. 22D（Miami Quay 上車）往啟德站車程（分鐘）' },
+        { key: 'ride22XMiamiQuay', label: '10. 22X（Miami Quay 上車）往啟德站車程（分鐘）' },
+        { key: 'ride22D', label: '11. 22D（天璽．海 上車）往啟德站車程（分鐘）' },
+        { key: 'ride22X', label: '12. 22X（天璽．海 上車）往啟德站車程（分鐘）' },
+        { key: 'ride22S', label: '13. 22S（經宋皇臺）往啟德站車程（分鐘）' },
+        { key: 'ride20X', label: '14. 20X 往尖沙咀特快車程（分鐘）' }
+      ];
+
+      const bufferRows = [
+        { key: 'mtrBufferMins', label: '15. 轉乘及港鐵往鰂魚涌車程（分鐘）' },
+        { key: 'breakfastMins', label: '16. ☕ 買早餐 / 買咖啡預留時間（分鐘）' },
+        { key: 'meetingPrepMins', label: '17. 開會前預留緩衝時間（分鐘）' }
+      ];
+
+      const renderSettingRow = (item) => `
+        <div class="flex items-center justify-between gap-3 py-2" style="border-bottom: 1px solid var(--border-subtle);">
+          <label for="cfg_${item.key}" class="text-xs font-bold leading-snug" style="color: var(--text-primary);">${item.label}</label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input id="cfg_${item.key}" type="number" min="0" max="90" value="${s[item.key]}" data-cfg-key="${item.key}" class="num-input tabular-nums" />
+            <span class="text-xs font-bold" style="color: var(--text-muted);">分</span>
           </div>
-          ${fields.map((f, i) => `
-            <div class="flex items-center justify-between gap-3 py-2.5" style="${i < fields.length - 1 ? 'border-bottom: 1px solid var(--border-subtle);' : ''}">
-              <label class="text-xs font-bold" for="inp_${f.key}">${f.label}</label>
-              <input id="inp_${f.key}" data-setting-key="${f.key}" type="number" min="${f.min}" max="${f.max}" value="${s[f.key]}"
-                class="w-16 rounded-xl py-1 px-1.5 text-sm font-black text-center tabular"
-                style="background: var(--bg-sub); border: 1px solid var(--border-card); color: var(--text-main);" />
+        </div>
+      `;
+
+      return `
+        <!-- Group 1: Walking Times (6 Parameters) -->
+        <section class="surface-card p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">第 1 組｜步行時間設定（6 項）</h2>
+            <span class="text-[11px] font-bold" style="color: var(--text-muted);">決定出門門檻</span>
+          </div>
+          <div>
+            ${walkRows.map(renderSettingRow).join('')}
+          </div>
+        </section>
+
+        <!-- Group 2: Route Ride Times (8 Parameters) -->
+        <section class="surface-card p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">第 2 組｜各路線預計行車時間（8 項）</h2>
+            <span class="text-[11px] font-bold" style="color: var(--text-muted);">決定最快排序</span>
+          </div>
+          <div>
+            ${rideRows.map(renderSettingRow).join('')}
+          </div>
+        </section>
+
+        <!-- Group 3: Transfer, Breakfast & Meeting Buffers (3 Parameters) -->
+        <section class="surface-card p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">第 3 組｜轉乘、早餐與開會緩衝（3 項）</h2>
+            <span class="text-[11px] font-bold" style="color: var(--text-muted);">返工準時計算</span>
+          </div>
+          <div>
+            ${bufferRows.map(renderSettingRow).join('')}
+          </div>
+        </section>
+
+        <!-- Group 4: System Behavior & Appearance (2 Parameters + Reset) -->
+        <section class="surface-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">第 4 組｜系統行為與外觀設定（2 項）</h2>
+            <span class="text-[11px] font-bold tabular-nums" style="color: var(--text-muted);">上次同步 ${syncText}</span>
+          </div>
+
+          <!-- 18. Auto Refresh Interval -->
+          <div>
+            <div class="text-xs font-bold mb-1.5">18. 實時 API 自動刷新頻率</div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[15, 30, 60].map(sec => `
+                <button type="button" class="refresh-rate-btn py-2 rounded-xl text-xs font-extrabold transition ${Number(s.refreshIntervalSec) === sec ? 'gold-pill' : 'sub-pill'}" data-sec="${sec}">
+                  ${sec}秒${sec === 30 ? '（預設）' : ''}
+                </button>
+              `).join('')}
             </div>
-          `).join('')}
+          </div>
+
+          <!-- 19. Theme Mode -->
+          <div>
+            <div class="text-xs font-bold mb-1.5">19. 外觀主題模式</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="theme-mode-btn py-2 rounded-xl text-xs font-extrabold transition ${s.theme === 'dark' ? 'gold-pill' : 'sub-pill'}" data-theme-val="dark">
+                深色模式
+              </button>
+              <button type="button" class="theme-mode-btn py-2 rounded-xl text-xs font-extrabold transition ${s.theme === 'light' ? 'gold-pill' : 'sub-pill'}" data-theme-val="light">
+                淺色模式
+              </button>
+            </div>
+          </div>
+
+          <!-- Reset All Configs & Clear Stop Cache -->
+          <div class="pt-1">
+            <button type="button" id="resetAllSettingsBtn" class="w-full py-2.5 rounded-xl text-xs font-black bg-red-600/90 hover:bg-red-600 text-white active:scale-[0.99] transition">
+              一鍵恢復全部出廠預設值（全部 19 項）
+            </button>
+          </div>
         </section>
       `;
     }
 
     // =========================================================================
-    // 6. MASTER RENDER & TAB-SWITCH RESET WIRING
+    // 6. MASTER RENDER & INTERACTION BINDING
     // =========================================================================
-    let toastTimer = null;
-    function showToast(text) {
-      const el = document.getElementById('toastBox');
-      if (!el) return;
-      el.textContent = text;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
-    }
-
-    function renderAll() {
+    function renderApp() {
       const now = new Date();
-      const clock = document.getElementById('liveClock');
-      if (clock) clock.textContent = fmtTime(now);
+      document.getElementById('headerClock').textContent = fmtHHMM(now);
+      updateApiTelemetryBar();
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
       });
 
-      renderLockedBanner(now);
+      const evaluatedRoutes = evaluateRoutes(now);
+      renderLockedBanner(evaluatedRoutes, now);
 
-      const main = document.getElementById('mainArea');
+      const mainEl = document.getElementById('mainContainer');
       if (state.activeTab === 'commute') {
-        main.innerHTML = renderCommuteTab(now);
+        mainEl.innerHTML = renderCommuteTab(evaluatedRoutes, now);
       } else if (state.activeTab === 'daily') {
-        main.innerHTML = renderDailyTab(now);
-      } else if (state.activeTab === 'breakfast') {
-        main.innerHTML = renderBreakfastTab();
+        mainEl.innerHTML = renderDailyTab(evaluatedRoutes, now);
       } else {
-        main.innerHTML = renderSettingsTab();
+        mainEl.innerHTML = renderSettingsTab();
       }
 
       bindDynamicEvents();
     }
 
     function bindDynamicEvents() {
-      // Unlocked drawer toggle button
-      document.querySelectorAll('.drawer-toggle-btn').forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          const id = btn.dataset.drawerId;
-          state.expandedDrawers[id] = !state.expandedDrawers[id];
-          renderAll();
-        };
-      });
-
-      // Card tap -> lock/unlock & pin to #1 inside current tab
-      document.querySelectorAll('.route-card').forEach(cardEl => {
-        cardEl.onclick = () => {
-          const cardId = cardEl.dataset.cardId;
-          const currentDir = state.activeTab === 'daily' ? state.dailyDir : undefined;
-          const isSame = Boolean(
-            state.locked &&
-            state.locked.tab === state.activeTab &&
-            state.locked.dir === currentDir &&
-            state.locked.routeId === cardId
-          );
-
-          if (isSame) {
-            state.locked = null;
-            renderAll();
-            showToast('已取消鎖定');
-          } else {
-            state.locked = {
-              tab: state.activeTab,
-              dir: currentDir,
-              routeId: cardId,
-              tripOffset: 0
-            };
-            renderAll();
-            const routeNum = cardId.split('_')[1] || '';
-            showToast(`已鎖定 ${routeNum} 並置頂`);
-          }
-        };
-      });
-
-      // Commute meeting presets & custom input
-      document.querySelectorAll('[data-meeting-mode]').forEach(btn => {
-        btn.onclick = () => {
-          state.meetingMode = btn.dataset.meetingMode;
-          saveState();
-          renderAll();
-        };
-      });
-
-      const customInp = document.getElementById('customMeetingInput');
-      if (customInp) {
-        customInp.onchange = (e) => {
-          state.customMeeting = e.target.value || '09:30';
-          state.meetingMode = 'custom';
-          saveState();
-          renderAll();
+      const breakfastBtn = document.getElementById('breakfastToggleBtn');
+      if (breakfastBtn) {
+        breakfastBtn.onclick = () => {
+          state.includeBreakfast = !state.includeBreakfast;
+          const mins = Number(state.settings.breakfastMins) || 8;
+          renderApp();
+          showToast(state.includeBreakfast ? `已加入買早餐／咖啡 +${mins} 分鐘` : '已取消早餐預留時間');
         };
       }
 
-      // Daily direction toggle -> ALWAYS clear locked banner & drawers and refresh ETAs
-      document.querySelectorAll('[data-dir]').forEach(btn => {
+      document.querySelectorAll('[data-route-key]').forEach(card => {
+        card.onclick = () => {
+          const key = card.dataset.routeKey;
+          if (state.locked && state.locked.routeKey === key) {
+            state.locked = null;
+            showToast('已取消鎖定');
+          } else {
+            state.locked = { routeKey: key, tripOffset: 0 };
+            const num = key.split('_')[1] || '';
+            showToast(`已鎖定 ${num} 並置頂`);
+          }
+          renderApp();
+        };
+      });
+
+      document.querySelectorAll('.drawer-toggle-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.drawerKey;
+          state.expandedDrawers[key] = !state.expandedDrawers[key];
+          renderApp();
+        };
+      });
+
+      document.querySelectorAll('.meeting-chip').forEach(btn => {
         btn.onclick = () => {
-          if (state.dailyDir !== btn.dataset.dir) {
-            state.dailyDir = btn.dataset.dir;
+          state.meetingPreset = btn.dataset.preset;
+          renderApp();
+        };
+      });
+
+      const customTimeInput = document.getElementById('customMeetingInput');
+      if (customTimeInput) {
+        customTimeInput.onchange = (e) => {
+          if (e.target.value) {
+            state.customMeetingTime = e.target.value;
+            state.meetingPreset = 'custom';
+            renderApp();
+          }
+        };
+      }
+
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        btn.onclick = () => {
+          const nextDir = btn.dataset.dir;
+          if (state.dailyDir !== nextDir) {
+            state.dailyDir = nextDir;
             state.locked = null;
             state.expandedDrawers = {};
-            saveState();
-            renderAll();
-            fetchAllEtas(false);
+            renderApp();
           }
         };
       });
 
-      // Home walk scenario toggle
-      document.querySelectorAll('[data-home-walk]').forEach(btn => {
+      document.querySelectorAll('.home-walk-btn').forEach(btn => {
         btn.onclick = () => {
-          state.homeWalkMode = btn.dataset.homeWalk;
-          saveState();
-          renderAll();
+          state.homeWalkMode = btn.dataset.walkMode;
+          renderApp();
         };
       });
 
-      // Settings inputs & reset
-      document.querySelectorAll('[data-setting-key]').forEach(inp => {
-        inp.onchange = (e) => {
-          const key = inp.dataset.settingKey;
-          const min = Number(inp.min);
-          const max = Number(inp.max);
-          const parsed = Number(e.target.value);
-          state.settings[key] = isNaN(parsed) ? defaultSettings[key] : Math.max(min, Math.min(max, parsed));
-          saveState();
-          renderAll();
-          showToast('參數已儲存');
+      document.querySelectorAll('[data-cfg-key]').forEach(input => {
+        input.onchange = (e) => {
+          const key = input.dataset.cfgKey;
+          let val = parseInt(e.target.value, 10);
+          if (isNaN(val) || val < 0) val = 0;
+          if (val > 90) val = 90;
+          e.target.value = val;
+          state.settings[key] = val;
+          saveSettings();
+          showToast('已儲存參數設定');
         };
       });
 
-      const resetBtn = document.getElementById('resetSettingsBtn');
+      document.querySelectorAll('.refresh-rate-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.settings.refreshIntervalSec = Number(btn.dataset.sec) || 30;
+          saveSettings();
+          restartAutoRefreshLoop();
+          renderApp();
+          showToast(`自動刷新設為每 ${state.settings.refreshIntervalSec} 秒`);
+        };
+      });
+
+      document.querySelectorAll('.theme-mode-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.settings.theme = btn.dataset.themeVal;
+          applyTheme(state.settings.theme);
+          saveSettings();
+          renderApp();
+          showToast(state.settings.theme === 'dark' ? '已切換至深色模式' : '已切換至淺色模式');
+        };
+      });
+
+      const resetBtn = document.getElementById('resetAllSettingsBtn');
       if (resetBtn) {
         resetBtn.onclick = () => {
-          state.settings = { ...defaultSettings };
-          saveState();
-          renderAll();
-          showToast('已重設為預設值');
+          state.settings = { ...DEFAULT_SETTINGS };
+          stopLookupCache = {};
+          try { localStorage.removeItem(STOP_CACHE_KEY); } catch (e) {}
+          applyTheme(state.settings.theme);
+          saveSettings();
+          restartAutoRefreshLoop();
+          renderApp();
+          refreshAllEtas(true);
+          showToast('已恢復全部 19 項預設值並重新同步');
         };
       }
     }
 
-    // Bottom Navigation Tab Switch -> ALWAYS clear locked banner & drawers and refresh ETAs
+    function restartAutoRefreshLoop() {
+      if (state.refreshTimerId) clearInterval(state.refreshTimerId);
+      const intervalMs = (Number(state.settings.refreshIntervalSec) || 30) * 1000;
+      state.nextRefreshAt = new Date(Date.now() + intervalMs);
+      updateApiTelemetryBar();
+
+      state.refreshTimerId = setInterval(() => {
+        refreshAllEtas(false);
+      }, intervalMs);
+    }
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.onclick = () => {
         const nextTab = btn.dataset.tab;
         state.activeTab = nextTab;
         state.locked = null;
         state.expandedDrawers = {};
-        saveState();
-        renderAll();
+        renderApp();
         if (nextTab === 'commute' || nextTab === 'daily') {
-          fetchAllEtas(false);
+          refreshAllEtas(false);
         }
       };
     });
 
-    document.getElementById('themeBtn').onclick = () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-      saveState();
-    };
-
-    document.getElementById('refreshBtn').onclick = () => {
-      fetchAllEtas(true);
+    document.getElementById('refreshBtn').onclick = () => refreshAllEtas(true);
+    document.getElementById('themeToggleBtn').onclick = () => {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.settings.theme);
+      saveSettings();
+      if (state.activeTab === 'settings') renderApp();
     };
 
     window.onload = function () {
-      loadState();
-      renderAll();
-      fetchAllEtas(false);
+      loadSettings();
+      renderApp();
+      refreshAllEtas(false);
+      restartAutoRefreshLoop();
 
-      let elapsedSec = 0;
+      // 1-second ticker for smooth live countdown on API telemetry bar + 10s full card refresh
+      let tickCounter = 0;
       setInterval(() => {
-        elapsedSec += 5;
-        renderAll();
-        if (elapsedSec % 30 === 0) {
-          fetchAllEtas(false);
+        tickCounter++;
+        updateApiTelemetryBar();
+        if (tickCounter % 10 === 0) {
+          renderApp();
         }
-      }, 5000);
+      }, 1000);
     };
   </script>
 </body>
