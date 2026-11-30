@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v3.16</title>
+  <title>啟德返工易 v3.17</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -107,7 +107,7 @@
     }
 
     @media (display-mode: standalone) {
-      .app-header {
+      header, .app-header {
         padding-top: max(calc(env(safe-area-inset-top, 0px) + 34px), 78px);
       }
     }
@@ -293,7 +293,7 @@
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v3.16</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v3.17</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <span id="headerClock" class="sub-pill header-action-btn text-xs font-extrabold rounded-full tabular-nums">--:--</span>
@@ -317,7 +317,7 @@
         <span id="apiLastReturnText" class="truncate">上次 API 回傳：同步中...</span>
       </div>
       <div class="flex items-center gap-2 shrink-0 text-right">
-        <span id="apiNextUpdateText">下一次更新：30 秒後</span>
+        <span id="apiNextUpdateText">下次更新：30 秒後</span>
         <button id="telemetryRefreshBtn" type="button" class="gold-outline-pill text-[10px] px-2 py-0.5 rounded-full active:scale-95 transition">重整</button>
       </div>
     </div>
@@ -333,32 +333,32 @@
 
   <script>
     // =========================================================================
-    // 1. DEFAULT SETTINGS & APP STATE
+    // 1. DEFAULT SETTINGS & APP STATE (v3.17)
     // =========================================================================
-    const STORAGE_KEY = 'kaitak_commute_v3_16_settings';
-    const STOP_CACHE_KEY = 'kaitak_commute_v3_16_stop_cache';
+    const STORAGE_KEY = 'kaitak_commute_v3_17_settings';
+    const STOP_CACHE_KEY = 'kaitak_commute_v3_17_stop_cache';
 
     const DEFAULT_SETTINGS = {
-      // Group 1: 步行時間
+      // Group 1: 步行與緩衝時間 (7 items)
       walkMiamiFront: 2,          // 1. Miami Quay 前站步行 (2分)
       walkCullinan: 4,            // 2. 天璽．海步行 (4分)
       walk22XTerminus: 4,         // 3. 維港1號 (22X) 步行 (4分)
-      walk20XHarbour: 3,          // 4. 維港．灣畔 (20X) 步行 (3分)
-      walkOfficeToSunway608: 5,   // 5. 太古坊 → 新威園 (608) 步行 (5分)
+      walk20XHarbour: 5,          // 4. 維港．灣畔 (20X) 步行 (5分)
+      walkOfficeToSunway608: 5,   // 5. 公司 → 新威園 (608) 步行 (5分)
       walkQbOffice86: 8,          // 6. 鰂魚涌站 → 公司步行 (86線) (8分)
-      walkQbOffice5R: 9,          // 7. 牛頭角線出站 → 公司步行 (5R線) (9分)
+      walkQbOffice5R: 9,          // 7. 鰂魚涌站 → 公司步行 (5R線) (9分)
 
-      // Group 2: 返工／放工車程與轉乘
+      // Group 2: 返工與放工車程 (8 items)
       ride86ToKlb: 10,            // 8. 86 小巴車程 (10分)
       mtrKlbToQb: 19,             // 9. 九龍灣 → 鰂魚涌港鐵 (19分)
-      ride5RToNtk: 12,            // 10. 5R 巴士車程 (12分)
+      ride5RToNtk: 17,            // 10. 5R 巴士車程 (17分)
       mtrNtkToQb: 19,             // 11. 牛頭角 → 鰂魚涌港鐵 (19分)
-      ride608ToLamWah: 23,        // 12. 608 過海至臨華街車程 (23分)
-      ride608TotalToKaiTak: 32,   // 13. 臨華街轉車返啟德總程 (32分)
+      ride608ToVictoriaSkye: 45,  // 12. 608 過海至天寰(沐安街)車程 (45分)
+      ride608TransferHome: 16,    // 13. 天寰轉 22D/S/X 返屋企總程 (16分)
       ride86OffWorkToHome: 12,    // 14. 放工九龍灣轉 86 返啟德 (12分)
       ride5ROffWorkToHome: 14,    // 15. 放工牛頭角轉 5R 返啟德 (14分)
 
-      // Group 3: 日常路線車程
+      // Group 3: 日常路線車程 (6 items)
       ride22DFrontToKaiTak: 16,   // 16. 22D 前站車程（Miami Quay）(16分)
       ride22DBackToKaiTak: 13,    // 17. 22D 後站車程（天璽．海）(13分)
       ride22SFrontToKaiTak: 21,   // 18. 22S 前站車程（Miami Quay）(21分)
@@ -366,7 +366,7 @@
       ride22XToKaiTak: 11,        // 20. 22X 維港1號直達車程 (11分)
       ride20XToTst: 24,           // 21. 20X 往尖沙咀車程 (24分)
 
-      // Group 4: 緩衝與系統設定
+      // Group 4: 緩衝與系統刷新頻率
       breakfastMins: 8,           // 22. 買早餐 / 咖啡緩衝 (8分)
       tightLeaveBuffer: 0,        // 23. 緊湊出門緩衝 (0分)
       refreshIntervalSec: 30,     // 24. API 自動刷新頻率 (15 / 30 / 60秒)
@@ -623,7 +623,7 @@
         }
       } catch (e) {}
 
-      // 2. Direct known stopId fallback (e.g., 001279 for Sunway Gardens on route 608)
+      // 2. Direct known stopId fallback (e.g., 001279 for Stop 8 新威園, 英皇道 on route 608)
       if (directStopId) {
         try {
           const directTrips = await queryCitybusEtaForStop(directStopId, route, directDir, destKeywords, nowMs);
@@ -851,10 +851,10 @@
 
       if (state.nextRefreshAt) {
         const secsLeft = Math.max(0, Math.ceil((state.nextRefreshAt.getTime() - now.getTime()) / 1000));
-        nextEl.textContent = `下一次更新：${secsLeft} 秒後 (${fmtHHMMSS(state.nextRefreshAt)})`;
+        nextEl.textContent = `下次更新：${secsLeft} 秒後 (${fmtHHMMSS(state.nextRefreshAt)})`;
       } else {
         const intervalSec = Number(state.settings.refreshIntervalSec) || 30;
-        nextEl.textContent = `下一次更新：${intervalSec} 秒後`;
+        nextEl.textContent = `下次更新：${intervalSec} 秒後`;
       }
     }
 
@@ -877,12 +877,13 @@
           eta20XOut,
           eta22DHome,
           eta22SHome,
-          eta22XHome
+          eta22XHome,
+          eta20XHome
         ] = await Promise.all([
           fetchKmb5REta(now),
           fetchGmb86(now),
-          // Citybus 608 inbound at 新威園, 英皇道 (stopId 001279) towards Ma Tau Wai Estate
-          fetchCitybusSingleStop('608', ['新威園', '英皇道'], ['馬頭圍', '九龍城'], [9, 39, 69], 18, now, '001279', 'inbound'),
+          // Citybus 608 inbound Stop 8 新威園, 英皇道 (stopId 001279) towards Ma Tau Wai Estate, alighting Stop 20 啟德 - 天寰, 沐安街
+          fetchCitybusSingleStop('608', ['新威園', '英皇道'], ['馬頭圍', '九龍城'], [9, 34, 54], 18, now, '001279', 'inbound'),
           // 22D Dual-stop: Front Miami Quay -> Rear 天璽．海 (~3m gap)
           fetchCitybusDualStops('22D', ['miamiquay', '維港1號'], ['天璽海', '天璽'], 3, [4, 19, 34], 11, now),
           // 22S Dual-stop: Front Miami Quay -> Rear 天璽．海 (~4m gap)
@@ -891,10 +892,11 @@
           fetchCitybusSingleStop('22X', ['維港1號', 'miamiquay'], ['啟德'], [8, 38, 68], 22, now),
           // 20X Express to TST at 維港．灣畔, 承豐道
           fetchCitybusSingleStop('20X', ['維港．灣畔', '維港灣畔', 'Double Coast'], ['尖沙咀', '山谷道', '漆咸道北'], [5, 35, 65], 10, now),
-          // Return home routes from Kai Tak MTR Exit A
+          // Return home routes from Kai Tak MTR Exit A / Muk On Street
           fetchCitybusSingleStop('22D', ['啟德站', '沐安街'], ['郵輪碼頭', '維港'], [5, 20, 35], 10, now),
           fetchCitybusSingleStop('22S', ['啟德站', '沐安街'], ['郵輪碼頭', '維港'], [12, 32, 52], 8, now),
-          fetchCitybusSingleStop('22X', ['啟德站', '沐安街'], ['維港1號'], [4, 19, 34], 11, now)
+          fetchCitybusSingleStop('22X', ['啟德站', '沐安街'], ['維港1號'], [4, 19, 34], 11, now),
+          fetchCitybusSingleStop('20X', ['啟德', '沐安街', '承啟道'], ['維港', '郵輪碼頭'], [10, 40, 70], 15, now)
         ]);
 
         const nextMap = {
@@ -909,7 +911,8 @@
           out_20X: eta20XOut,
           home_22D: eta22DHome,
           home_22S: eta22SHome,
-          home_22X: eta22XHome
+          home_22X: eta22XHome,
+          home_20X: eta20XHome
         };
 
         let liveCount = 0;
@@ -966,7 +969,7 @@
           const walkOffice86 = Number(s.walkQbOffice86) || 8;
           const total86Mins = ride86Bus + mtr86 + extraBreakfast + walkOffice86;
 
-          const ride5RBus = Number(s.ride5RToNtk) || 12;
+          const ride5RBus = Number(s.ride5RToNtk) || 17;
           const mtr5R = Number(s.mtrNtkToQb) || 19;
           const walkOffice5R = Number(s.walkQbOffice5R) || 9;
           const total5RMins = ride5RBus + mtr5R + extraBreakfast + walkOffice5R;
@@ -1004,10 +1007,11 @@
             }
           ];
         } else {
-          // Off-Work ('放工 (返啟德)'): 3 ROUTES (Citybus 608 at 新威園, Minibus 86, KMB 5R)
+          // Off-Work ('放工 (返啟德)'): 3 ROUTES (Citybus 608 at 新威園 -> Stop 20 啟德 - 天寰, 沐安街, Minibus 86, KMB 5R)
           const walkSunway608 = Number(s.walkOfficeToSunway608) || 5;
-          const ride608LamWah = Number(s.ride608ToLamWah) || 23;
-          const total608PostBoard = Number(s.ride608TotalToKaiTak) || 32;
+          const ride608Skye = Number(s.ride608ToVictoriaSkye) || 45;
+          const transfer608Home = Number(s.ride608TransferHome) || 16;
+          const total608PostBoard = ride608Skye + transfer608Home;
 
           const walkOffice86 = Number(s.walkQbOffice86) || 8;
           const mtr86 = Number(s.mtrKlbToQb) || 19;
@@ -1025,7 +1029,7 @@
               opColor: 'gold-pill',
               number: '608',
               stop: '新威園, 英皇道',
-              extraTag: `臨華街落車(${ride608LamWah}分) → 轉86返啟德`,
+              extraTag: `天寰, 沐安街落車(${ride608Skye}分) → 轉22D/S/X返屋企`,
               fare: '9.8',
               walkMins: walkSunway608 + tightBuf,
               totalRideMins: total608PostBoard,
@@ -1072,7 +1076,7 @@
         const miamiWalk = (Number(s.walkMiamiFront) || 2) + tightBuf;
         const cullinanWalk = (Number(s.walkCullinan) || 4) + tightBuf;
         const walk22X = (Number(s.walk22XTerminus) || 4) + tightBuf;
-        const walk20X = (Number(s.walk20XHarbour) || 3) + tightBuf;
+        const walk20X = (Number(s.walk20XHarbour) || 5) + tightBuf;
 
         return [
           // 22X: Single origin stop ONLY at 維港1號 direct to 啟德 - 港鐵 A 出口
@@ -1151,7 +1155,7 @@
             opColor: 'gold-pill',
             number: '22S',
             stop: '天璽．海, 承豐道',
-            extraTag: '先經宋皇臺 → 後到啟德',
+            extraTag: '同站加密班次',
             fare: '7.3',
             walkMins: cullinanWalk,
             totalRideMins: Number(s.ride22SBackToKaiTak) || 17,
@@ -1168,7 +1172,7 @@
             opColor: 'gold-pill',
             number: '20X',
             stop: '維港．灣畔, 承豐道',
-            extraTag: '往尖沙咀特快',
+            extraTag: '尖沙咀特快',
             fare: '8.9',
             walkMins: walk20X,
             totalRideMins: Number(s.ride20XToTst) || 24,
@@ -1224,6 +1228,21 @@
             fare: '7.3',
             walkMins: homeWalk,
             totalRideMins: Math.max(8, (Number(s.ride22SBackToKaiTak) || 17) - 1),
+            destLabel: '約抵屋企',
+            showLeavePill: homeWalk > 0,
+            includeInFastest: true
+          },
+          {
+            key: 'home_20X',
+            etaLookupKey: 'home_20X',
+            operator: '城巴',
+            opColor: 'gold-pill',
+            number: '20X',
+            stop: '沐安街 / 承啟道',
+            extraTag: '往維港．灣畔 / 承豐道',
+            fare: '8.9',
+            walkMins: homeWalk,
+            totalRideMins: 14,
             destLabel: '約抵屋企',
             showLeavePill: homeWalk > 0,
             includeInFastest: true
@@ -1398,6 +1417,15 @@
       const nextNextTrip = route.trips.length > 2 ? route.trips[(route.tripOffset + 2) % route.trips.length] : null;
       const prevAgo = route.prevTrip ? getFloorMinutesAgo(route.prevTrip.getTime(), nowMs) : 8;
 
+      const formatTripDetail = (tripDate) => {
+        if (!tripDate) return '暫無資料';
+        const waitM = getCeilMinutes(tripDate.getTime(), nowMs);
+        const leaveD = addMinutes(tripDate, -route.walkMins);
+        const arrD = addMinutes(tripDate, route.totalRideMins);
+        const leaveStr = route.walkMins > 0 ? ` · ${fmtHHMM(leaveD)}出門` : '';
+        return `${fmtHHMM(tripDate)}（等${waitM}分${leaveStr} · ${fmtHHMM(arrD)}到）`;
+      };
+
       const leaveActionHtml = !route.showLeavePill
         ? `<span class="sub-pill text-[11px] font-bold px-2.5 py-1 rounded-full mt-1.5 inline-block">已到達車站</span>`
         : route.isUrgentLeave
@@ -1447,18 +1475,18 @@
           </div>
 
           ${isExpanded ? `
-            <div class="mt-2.5 pt-2.5 text-xs space-y-1 tabular-nums" style="border-top: 1px solid var(--border-subtle); color: var(--text-muted);">
-              <div class="flex justify-between">
-                <span>上一班開車：</span>
-                <span>${fmtHHMM(route.prevTrip)}（約 ${prevAgo} 分鐘前開出）</span>
+            <div class="mt-2.5 pt-2.5 text-xs space-y-1.5 tabular-nums" style="border-top: 1px solid var(--border-subtle); color: var(--text-muted);">
+              <div class="flex justify-between gap-2">
+                <span class="shrink-0">上一班開車：</span>
+                <span class="text-right">${fmtHHMM(route.prevTrip)}（約 ${prevAgo} 分鐘前開出）</span>
               </div>
-              <div class="flex justify-between" style="color: var(--text-secondary);">
-                <span>下一班 (API)：</span>
-                <span class="font-bold">${nextTrip ? `${fmtHHMM(nextTrip)}（等 ${getCeilMinutes(nextTrip.getTime(), nowMs)} 分）` : '暫無資料'}</span>
+              <div class="flex justify-between gap-2" style="color: var(--text-secondary);">
+                <span class="shrink-0">下一班 (API)：</span>
+                <span class="font-bold text-right">${formatTripDetail(nextTrip)}</span>
               </div>
-              <div class="flex justify-between" style="color: var(--text-secondary);">
-                <span>再下一班 (API)：</span>
-                <span class="font-bold">${nextNextTrip ? `${fmtHHMM(nextNextTrip)}（等 ${getCeilMinutes(nextNextTrip.getTime(), nowMs)} 分）` : '暫無資料'}</span>
+              <div class="flex justify-between gap-2" style="color: var(--text-secondary);">
+                <span class="shrink-0">再下一班 (API)：</span>
+                <span class="font-bold text-right">${formatTripDetail(nextNextTrip)}</span>
               </div>
             </div>
           ` : ''}
@@ -1491,6 +1519,16 @@
         target.setDate(target.getDate() + 1);
       }
       return { target, hh: safeH, mm: safeM };
+    }
+
+    function formatCustomMeetingChipLabel(timeStr) {
+      const parts = (timeStr || '09:30').split(':');
+      const h = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (isNaN(h) || isNaN(m)) return '9:30 AM';
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${pad2(m)} ${suffix}`;
     }
 
     function renderCommuteTab(evaluatedRoutes, now) {
@@ -1537,17 +1575,19 @@
       const { target: meetingDate, hh, mm } = resolveTargetMeetingDate(activeTargetStr, now);
 
       const diffMs = meetingDate.getTime() - now.getTime();
-      const diffTotalMins = Math.max(0, Math.ceil(diffMs / 60000));
-      const hrs = Math.floor(diffTotalMins / 60);
-      const mins = diffTotalMins % 60;
-
       let countdownLabel = '';
       if (diffMs <= 0) {
-        countdownLabel = `已到 ${pad2(hh)}:${pad2(mm)} 開會時間`;
-      } else if (hrs > 0) {
-        countdownLabel = `距離 ${pad2(hh)}:${pad2(mm)} 仲有 ${hrs} 小時 ${mins} 分`;
+        const pastMins = Math.max(1, Math.floor(Math.abs(diffMs) / 60000));
+        countdownLabel = `已過 ${pad2(hh)}:${pad2(mm)} ${pastMins} 分鐘`;
       } else {
-        countdownLabel = `距離 ${pad2(hh)}:${pad2(mm)} 仲有 ${mins} 分鐘`;
+        const diffTotalMins = Math.max(0, Math.ceil(diffMs / 60000));
+        const hrs = Math.floor(diffTotalMins / 60);
+        const mins = diffTotalMins % 60;
+        if (hrs > 0) {
+          countdownLabel = `距離 ${pad2(hh)}:${pad2(mm)} 仲有 ${hrs} 小時 ${mins} 分`;
+        } else {
+          countdownLabel = `距離 ${pad2(hh)}:${pad2(mm)} 仲有 ${mins} 分鐘`;
+        }
       }
 
       const breakfastExtra = Number(s.breakfastMins) || 8;
@@ -1611,7 +1651,7 @@
               class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition active:scale-[0.99] ${state.includeBreakfast ? 'gold-pill' : 'sub-pill'}">
               <span>☕ 買早餐 / 咖啡 (+${breakfastExtra} 分鐘)</span>
               <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${state.includeBreakfast ? 'bg-black/15' : 'bg-white/5'}">
-                ${state.includeBreakfast ? `已計入` : '未計入'}
+                ${state.includeBreakfast ? '已計入' : '未計入'}
               </span>
             </button>
           </div>
@@ -1625,8 +1665,11 @@
                 </button>
               `;
             }).join('')}
-            <input type="time" id="customMeetingInput" value="${state.customMeetingTime}" aria-label="自訂開會時間"
-              class="rounded-xl text-[11px] font-extrabold text-center px-1 py-1 tabular-nums ${state.isCustomMeeting ? 'gold-pill' : 'sub-pill'}" />
+            <label class="relative rounded-xl text-[10px] font-extrabold flex items-center justify-center px-1 py-1.5 tabular-nums cursor-pointer transition ${state.isCustomMeeting ? 'gold-pill' : 'sub-pill'}">
+              <span>${formatCustomMeetingChipLabel(state.customMeetingTime)}</span>
+              <input type="time" id="customMeetingInput" value="${state.customMeetingTime}" aria-label="自訂開會時間"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            </label>
           </div>
         </section>
 
@@ -1691,34 +1734,31 @@
         { key: 'walkCullinan', label: '2. 天璽．海步行', unit: '分', min: 0, max: 30 },
         { key: 'walk22XTerminus', label: '3. 維港1號 (22X) 步行', unit: '分', min: 0, max: 30 },
         { key: 'walk20XHarbour', label: '4. 維港．灣畔 (20X) 步行', unit: '分', min: 0, max: 30 },
-        { key: 'walkOfficeToSunway608', label: '5. 太古坊 → 新威園 (608) 步行', unit: '分', min: 1, max: 30 },
+        { key: 'walkOfficeToSunway608', label: '5. 公司 → 新威園 (608) 步行', unit: '分', min: 1, max: 30 },
         { key: 'walkQbOffice86', label: '6. 鰂魚涌站 → 公司步行 (86線)', unit: '分', min: 1, max: 30 },
-        { key: 'walkQbOffice5R', label: '7. 鰂魚涌站 → 公司步行 (5R線)', unit: '分', min: 1, max: 30 }
+        { key: 'walkQbOffice5R', label: '7. 鰂魚涌站 → 公司步行 (5R線)', unit: '分', min: 1, max: 30 },
+        { key: 'breakfastMins', label: '8. 買早餐 / 咖啡緩衝', unit: '分', min: 1, max: 45, step: 1 },
+        { key: 'tightLeaveBuffer', label: '9. 緊湊出門緩衝', unit: '分', min: 0, max: 15, step: 1 }
       ];
 
       const group2Commute = [
-        { key: 'ride86ToKlb', label: '8. 86 小巴車程', unit: '分', min: 1, max: 60 },
-        { key: 'mtrKlbToQb', label: '9. 九龍灣 → 鰂魚涌港鐵', unit: '分', min: 5, max: 60 },
-        { key: 'ride5RToNtk', label: '10. 5R 巴士車程', unit: '分', min: 1, max: 60 },
-        { key: 'mtrNtkToQb', label: '11. 牛頭角 → 鰂魚涌港鐵', unit: '分', min: 5, max: 60 },
-        { key: 'ride608ToLamWah', label: '12. 608 過海至臨華街車程', unit: '分', min: 5, max: 60 },
-        { key: 'ride608TotalToKaiTak', label: '13. 臨華街轉車返啟德總程', unit: '分', min: 10, max: 90 },
-        { key: 'ride86OffWorkToHome', label: '14. 放工九龍灣轉 86 返啟德', unit: '分', min: 5, max: 45 },
-        { key: 'ride5ROffWorkToHome', label: '15. 放工牛頭角轉 5R 返啟德', unit: '分', min: 5, max: 45 }
+        { key: 'ride86ToKlb', label: '10. 86 小巴車程', unit: '分', min: 1, max: 60 },
+        { key: 'mtrKlbToQb', label: '11. 九龍灣 → 鰂魚涌港鐵', unit: '分', min: 5, max: 60 },
+        { key: 'ride5RToNtk', label: '12. 5R 巴士車程', unit: '分', min: 1, max: 60 },
+        { key: 'mtrNtkToQb', label: '13. 牛頭角 → 鰂魚涌港鐵', unit: '分', min: 5, max: 60 },
+        { key: 'ride608ToVictoriaSkye', label: '14. 608 過海至天寰(沐安街)車程', unit: '分', min: 15, max: 75 },
+        { key: 'ride608TransferHome', label: '15. 天寰轉 22D/S/X 返屋企總程', unit: '分', min: 5, max: 45 },
+        { key: 'ride86OffWorkToHome', label: '16. 放工九龍灣轉 86 返啟德', unit: '分', min: 5, max: 45 },
+        { key: 'ride5ROffWorkToHome', label: '17. 放工牛頭角轉 5R 返啟德', unit: '分', min: 5, max: 45 }
       ];
 
       const group3Daily = [
-        { key: 'ride22DFrontToKaiTak', label: '16. 22D 前站車程（Miami Quay）', unit: '分', min: 1, max: 60 },
-        { key: 'ride22DBackToKaiTak', label: '17. 22D 後站車程（天璽．海）', unit: '分', min: 1, max: 60 },
-        { key: 'ride22SFrontToKaiTak', label: '18. 22S 前站車程（Miami Quay）', unit: '分', min: 1, max: 60 },
-        { key: 'ride22SBackToKaiTak', label: '19. 22S 後站車程（天璽．海）', unit: '分', min: 1, max: 60 },
-        { key: 'ride22XToKaiTak', label: '20. 22X 維港1號直達車程', unit: '分', min: 1, max: 60 },
-        { key: 'ride20XToTst', label: '21. 20X 往尖沙咀車程', unit: '分', min: 1, max: 60 }
-      ];
-
-      const group4System = [
-        { key: 'breakfastMins', label: '22. 買早餐 / 咖啡緩衝', unit: '分', min: 1, max: 45, step: 1 },
-        { key: 'tightLeaveBuffer', label: '23. 緊湊出門緩衝', unit: '分', min: 0, max: 15, step: 1 }
+        { key: 'ride22DFrontToKaiTak', label: '18. 22D 前站車程（Miami Quay）', unit: '分', min: 1, max: 60 },
+        { key: 'ride22DBackToKaiTak', label: '19. 22D 後站車程（天璽．海）', unit: '分', min: 1, max: 60 },
+        { key: 'ride22SFrontToKaiTak', label: '20. 22S 前站車程（Miami Quay）', unit: '分', min: 1, max: 60 },
+        { key: 'ride22SBackToKaiTak', label: '21. 22S 後站車程（天璽．海）', unit: '分', min: 1, max: 60 },
+        { key: 'ride22XToKaiTak', label: '22. 22X 維港1號直達車程', unit: '分', min: 1, max: 60 },
+        { key: 'ride20XToTst', label: '23. 20X 往尖沙咀車程', unit: '分', min: 1, max: 60 }
       ];
 
       const renderStepperRow = (item) => `
@@ -1737,7 +1777,7 @@
       return `
         <section class="surface-card p-3.5">
           <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-black m-0" style="color: var(--gold);">1) 步行時間（7 項）</h2>
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">1) 步行與緩衝時間</h2>
             <span class="text-[11px] font-bold" style="color: var(--text-muted);">自動儲存</span>
           </div>
           <div>
@@ -1747,7 +1787,7 @@
 
         <section class="surface-card p-3.5">
           <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-black m-0" style="color: var(--gold);">2) 返工與放工車程（8 項）</h2>
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">2) 返工與放工車程</h2>
             <span class="text-[11px] font-bold" style="color: var(--text-muted);">86 / 5R / 608</span>
           </div>
           <div>
@@ -1757,7 +1797,7 @@
 
         <section class="surface-card p-3.5">
           <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-black m-0" style="color: var(--gold);">3) 日常路線車程（6 項）</h2>
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">3) 日常路線車程</h2>
             <span class="text-[11px] font-bold" style="color: var(--text-muted);">22D / 22S / 22X / 20X</span>
           </div>
           <div>
@@ -1766,18 +1806,13 @@
         </section>
 
         <section class="surface-card p-3.5 space-y-3">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <h2 class="text-sm font-black m-0" style="color: var(--gold);">4) 緩衝與系統控制</h2>
-              <span class="text-[11px] font-bold" style="color: var(--text-muted);">共 24 項設定</span>
-            </div>
-            <div>
-              ${group4System.map(renderStepperRow).join('')}
-            </div>
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-black m-0" style="color: var(--gold);">4) 系統刷新頻率</h2>
+            <span class="text-[11px] font-bold" style="color: var(--text-muted);">API 遙測控制</span>
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs font-bold" style="color: var(--text-primary);">24. API 自動刷新頻率</span>
+            <span class="text-xs font-bold" style="color: var(--text-primary);">API 自動更新秒數</span>
             <div class="flex items-center gap-1.5">
               ${refreshOptions.map(sec => `
                 <button type="button" class="refresh-rate-btn px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums transition ${Number(s.refreshIntervalSec) === sec ? 'gold-pill' : 'sub-pill'}" data-sec="${sec}">
@@ -1788,7 +1823,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs font-bold" style="color: var(--text-primary);">預設外觀主題</span>
+            <span class="text-xs font-bold" style="color: var(--text-primary);">外觀主題</span>
             <div class="flex items-center gap-1.5">
               <button type="button" class="theme-choice-btn px-3 py-1 rounded-lg text-xs font-extrabold transition ${s.theme === 'dark' ? 'gold-pill' : 'sub-pill'}" data-theme-choice="dark">深色</button>
               <button type="button" class="theme-choice-btn px-3 py-1 rounded-lg text-xs font-extrabold transition ${s.theme === 'light' ? 'gold-pill' : 'sub-pill'}" data-theme-choice="light">淺色</button>
@@ -1797,7 +1832,7 @@
 
           <div class="pt-2">
             <button type="button" id="resetAllSettingsBtn" class="w-full py-2.5 rounded-xl text-xs font-black bg-red-600/90 hover:bg-red-600 text-white active:scale-[0.99] transition">
-              重設全部預設值
+              重設預設值
             </button>
           </div>
         </section>
