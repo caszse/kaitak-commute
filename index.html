@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v4.1</title>
+  <title>啟德返工易 v4.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -71,7 +71,7 @@
       min-height: 100vh;
     }
 
-    /* Seamless status bar backdrop for iPhone home-screen PWA/standalone mode */
+    /* Seamless status bar backdrop for iPhone home-screen Standalone mode */
     .status-bar-backdrop {
       position: fixed;
       top: 0;
@@ -297,7 +297,7 @@
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.1</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.5</span>
         <span id="shareModeBadge" class="hidden stop-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0">日常分享版</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -307,9 +307,6 @@
         <button id="themeToggleBtn" type="button" class="sub-pill header-action-btn text-xs font-bold rounded-full active:scale-95 transition">淺色</button>
       </div>
     </header>
-
-    <!-- Top Pinned Locked Route Banner -->
-    <section id="lockedBanner" class="hidden mb-2.5"></section>
 
     <!-- Dynamic Main Container -->
     <main id="mainContainer" class="flex-1 flex flex-col gap-2.5"></main>
@@ -339,16 +336,16 @@
 
   <script>
     // =========================================================================
-    // 1. DEFAULT SETTINGS & APP STATE (v4.1 - 24 Custom Parameters + Share Mode)
+    // 1. DEFAULT SETTINGS & APP STATE (v4.5 - 24 Custom Parameters + Share Mode)
     // =========================================================================
-    const STORAGE_KEY = 'kaitak_commute_v4_1_settings';
-    const STOP_CACHE_KEY = 'kaitak_commute_v4_1_stop_cache';
+    const STORAGE_KEY = 'kaitak_commute_v4_5_settings';
+    const STOP_CACHE_KEY = 'kaitak_commute_v4_5_stop_cache';
     const SHARE_DAILY_URL = 'https://caszse.github.io/kaitak-commute/?tab=daily&share=1';
 
     const DEFAULT_SETTINGS = {
       // Group 1: 步行與緩衝時間 (8 items)
       walkMiamiFront: 2,           // 1. 屋企步行至 Miami Quay 站 (2分)
-      walkCullinanBack: 4,         // 2. 屋企步行至天璽．海站 (4分)
+      walkCullinanBack: 5,         // 2. 屋企步行至天璽．海站 (5分)
       walkOneVictoria: 4,          // 3. 屋企步行至維港1號總站 (4分)
       walkTst20X: 4,               // 4. 金馬倫道步行至 20X 站 (4分)
       walkKaiTakExitA: 4,          // 5. 啟德站 A 出口步行至車站 (4分)
@@ -407,9 +404,6 @@
       commuteDir: 'toWork',
       dailyDir: urlBootConfig.initialDailyDir,
       homeWalkMode: 'exitA',
-      selectedMeetingTime: '09:30',
-      isCustomMeeting: false,
-      customMeetingTime: '09:30',
       includeBreakfast: false,
       locked: null,
       expanded: {},
@@ -517,31 +511,6 @@
       return Math.round((targetDate.getTime() - nowDate.getTime()) / 60000);
     }
 
-    function getTargetMeetingDate(now) {
-      const timeStr = state.isCustomMeeting ? state.customMeetingTime : state.selectedMeetingTime;
-      const parts = (timeStr || '09:30').split(':');
-      const hh = parseInt(parts[0], 10) || 9;
-      const mm = parseInt(parts[1], 10) || 30;
-      const target = new Date(now);
-      target.setHours(hh, mm, 0, 0);
-      return target;
-    }
-
-    function formatCountdownDetailed(targetDate, nowDate) {
-      const diffMs = targetDate.getTime() - nowDate.getTime();
-      const absSec = Math.floor(Math.abs(diffMs) / 1000);
-      const hrs = Math.floor(absSec / 3600);
-      const mins = Math.floor((absSec % 3600) / 60);
-      const secs = absSec % 60;
-      if (diffMs >= 0) {
-        if (hrs > 0) return `還有 ${hrs} 小時 ${mins} 分 ${pad2(secs)} 秒`;
-        return `還有 ${mins} 分 ${pad2(secs)} 秒`;
-      } else {
-        if (hrs > 0) return `已過 ${hrs} 小時 ${mins} 分`;
-        return `已過 ${mins} 分 ${pad2(secs)} 秒`;
-      }
-    }
-
     function updateApiTelemetryBar() {
       const dotEl = document.getElementById('apiStatusDot');
       const lastEl = document.getElementById('apiLastReturnText');
@@ -643,7 +612,6 @@
                 .filter(item => {
                   if (!item.eta) return false;
                   const t = new Date(item.eta).getTime();
-                  // Strictly discard past departures (t < nowMs)
                   if (isNaN(t) || t < nowMs) return false;
                   if (direction !== 'both' && item.dir && item.dir !== (dir === 'outbound' ? 'O' : 'I')) {
                     return false;
@@ -682,7 +650,6 @@
       }
     }
 
-    // Improved KMB 5R Real-Time API matching Ngau Tau Kok / Millennium City / Kwun Tong heading to Kai Tak
     async function fetchKmbRouteEtas(route, stopKeywords, destKeywords = []) {
       try {
         const stopsMap = await getKmbStopsMap();
@@ -693,7 +660,6 @@
           for (const st of list) {
             const name = stopsMap[st.stop] || '';
             if (stopKeywords.some(kw => name.includes(kw))) {
-              // Query stop-eta endpoint for comprehensive route arrivals at that stop
               const etaJson = await fetchWithTimeout(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${st.stop}`, 4200);
               const etas = ((etaJson && etaJson.data) || [])
                 .filter(item => {
@@ -715,15 +681,22 @@
       return [];
     }
 
-    async function fetchGmb86Etas(stopKeywords = ['承豐', '啟德']) {
+    async function fetchGmb86Etas(stopKeywords = ['承豐', '啟德'], destKeywords = []) {
       try {
         const routeJson = await fetchWithTimeout('https://data.etagmb.gov.hk/route/KLN/86', 4000);
         const routes = (routeJson && routeJson.data) || [];
         const nowMs = Date.now();
         for (const routeObj of routes) {
           const routeId = routeObj.route_id;
+          const directions = routeObj.directions || [];
           for (const seqDir of [1, 2]) {
             try {
+              const dirInfo = directions.find(d => Number(d.route_seq) === seqDir);
+              if (destKeywords.length > 0 && dirInfo && dirInfo.dest_tc) {
+                if (!destKeywords.some(dk => dirInfo.dest_tc.includes(dk))) {
+                  continue;
+                }
+              }
               const stopJson = await fetchWithTimeout(`https://data.etagmb.gov.hk/route-stop/${routeId}/${seqDir}`, 4000);
               const stops = (stopJson && stopJson.data && stopJson.data.route_stops) || [];
               const targetStop = stops.find(s => stopKeywords.some(kw => (s.name_tc || '').includes(kw)));
@@ -742,17 +715,13 @@
       return [];
     }
 
-    // Realistic timetable fallback generator aligned to operating hours (07:00 - 23:30)
-    // Generates >= 6 future departures so transfer routes (with +27/+28m MTR lead time) always find valid future buses
-    function generateFallbackSchedule(now, intervalMins, offsetMins, headwayCount = 7, operatingStartHour = 7, operatingEndHour = 23) {
+    function generateFallbackSchedule(now, intervalMins, offsetMins, headwayCount = 8, operatingStartHour = 7, operatingEndHour = 23) {
       const base = new Date(now);
       base.setSeconds(0, 0);
 
-      // Anchor schedule grid to 07:00 AM today for realistic, deterministic 15-20m headways
       const startToday = new Date(base);
       startToday.setHours(operatingStartHour, offsetMins % 60, 0, 0);
       if (startToday.getTime() > base.getTime()) {
-        // Before 07:00 AM: first bus starts at 07:00 + offset
         const upcoming = [];
         for (let i = 0; i < headwayCount; i++) {
           upcoming.push(addMinutes(startToday, i * intervalMins));
@@ -770,7 +739,6 @@
       const upcoming = [];
       for (let i = 0; i < headwayCount; i++) {
         const candidate = addMinutes(firstFuture, i * intervalMins);
-        // If past 23:45, wrap naturally to next morning 07:00
         if (candidate.getHours() >= operatingEndHour && candidate.getMinutes() > 45) {
           const nextMorning = new Date(candidate);
           nextMorning.setDate(nextMorning.getDate() + 1);
@@ -786,7 +754,6 @@
 
     function buildInitialSchedules() {
       const now = new Date();
-      // Realistic headways: 86 minibus ~10m, KMB 5R ~20m, CTB 608 ~20m, 22X/22D ~15m, 22S ~20m, 20X ~28-30m
       const presets = {
         toWork_86: { interval: 10, offset: 4 },
         toWork_5R: { interval: 20, offset: 10 },
@@ -806,7 +773,7 @@
       };
 
       Object.entries(presets).forEach(([key, cfg]) => {
-        const fb = generateFallbackSchedule(now, cfg.interval, cfg.offset, 7);
+        const fb = generateFallbackSchedule(now, cfg.interval, cfg.offset, 8);
         state.etas[key] = {
           upcoming: fb.upcoming,
           prevDeparture: fb.prevDeparture,
@@ -834,7 +801,7 @@
             ? existingPrev
             : addMinutes(futureOnly[0], -intervalMins);
           state.etas[key] = {
-            upcoming: futureOnly.slice(0, 6),
+            upcoming: futureOnly.slice(0, 8),
             prevDeparture: prev,
             intervalMins,
             isLive: true,
@@ -902,7 +869,7 @@
             if (matches[0]) applyLive('out_20X', matches[0].times, '城巴實時 API', 30);
           }),
 
-          // 5. 返屋企 22X / 22D / 22S (雙向循環站點精準匹配 啟德 - 港鐵 A 出口；沐安街 與 啟德 - AIRSIDE)
+          // 5. 返屋企 22X / 22D / 22S (雙向循環站點精準匹配)
           fetchCitybusRouteStopEtas('22X', 'both', ['港鐵 A 出口', '沐安街', 'AIRSIDE'], ['維港', '承豐道']).then(matches => {
             if (matches[0]) applyLive('home_22X', matches[0].times, '城巴實時 API', 15);
           }),
@@ -933,11 +900,11 @@
             if (times.length > 0) applyLive('offWork_5R', times, '九巴實時 API', 20);
           }),
 
-          // 9. 返工 & 放工小巴 86 實時 API
-          fetchGmb86Etas(['承豐', '啟德']).then(times => {
+          // 9. 返工 & 放工小巴 86 實時 API (明確區分往九龍灣總站 vs 往啟德郵輪碼頭方向)
+          fetchGmb86Etas(['承豐', '啟德'], ['九龍灣', '德福']).then(times => {
             if (times.length > 0) applyLive('toWork_86', times, '小巴實時 API', 10);
           }),
-          fetchGmb86Etas(['九龍灣', '德福', '偉業街']).then(times => {
+          fetchGmb86Etas(['九龍灣', '德福', '偉業街'], ['郵輪碼頭', '啟德', '承豐']).then(times => {
             if (times.length > 0) applyLive('offWork_86', times, '小巴實時 API', 10);
           })
         ];
@@ -945,7 +912,7 @@
         await Promise.allSettled(tasks);
       } catch (e) {}
 
-      // Strictly roll forward any expired departures (t < now) into prevDeparture
+      // Roll forward any expired departures (t < now) into prevDeparture
       const currentNow = new Date();
       Object.keys(state.etas).forEach(key => {
         const entry = state.etas[key];
@@ -956,7 +923,7 @@
           entry.prevDeparture = expired[expired.length - 1];
         }
         entry.upcoming = entry.upcoming.filter(t => t.getTime() >= currentNow.getTime());
-        while (entry.upcoming.length < 6) {
+        while (entry.upcoming.length < 8) {
           const last = entry.upcoming[entry.upcoming.length - 1] || currentNow;
           entry.upcoming.push(addMinutes(last, interval));
           if (entry.upcoming.length === 1) {
@@ -1003,12 +970,14 @@
               operator: '小巴',
               opColor: 'bg-emerald-600 text-white',
               number: '86',
-              stop: '承豐道 (Miami Quay / 天璽．海)',
+              stop: '承豐道 (Miami Quay 對出)',
               extraTag: `小巴 86 (${ride86}分) + 港鐵 (${mtr86}分)${breakfastExtra ? ` + 早餐 (${breakfastExtra}分)` : ''}`,
               fare: '7.1',
-              preTransitLeadMins: Number(s.walkMiamiFront) || 2, // Walk from home to bus stop
+              preTransitLeadMins: Number(s.walkMiamiFront) || 2,
+              terminusToStopBufferMins: 0,
               postBusRideMins: ride86 + mtr86 + breakfastExtra + walk86,
-              destLabel: '約抵 Oxford House',
+              destLabel: '約抵公司',
+              shortDestLabel: '抵公司',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1020,12 +989,14 @@
               operator: '九巴',
               opColor: 'bg-red-600 text-white',
               number: '5R',
-              stop: '承豐道 (Miami Quay / 天璽．海)',
+              stop: '承豐道 (Miami Quay 對出)',
               extraTag: `九巴 5R (${ride5R}分) + 港鐵 (${mtr5R}分)${breakfastExtra ? ` + 早餐 (${breakfastExtra}分)` : ''}`,
               fare: '6.7',
               preTransitLeadMins: Number(s.walkMiamiFront) || 2,
+              terminusToStopBufferMins: 0,
               postBusRideMins: ride5R + mtr5R + breakfastExtra + walk5R,
-              destLabel: '約抵 Oxford House',
+              destLabel: '約抵公司',
+              shortDestLabel: '抵公司',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1055,9 +1026,11 @@
               stop: '新威園, 英皇道',
               extraTag: `天寰, 沐安街落車(${ride608}分) → 轉22D/S/X返屋企`,
               fare: '9.8',
-              preTransitLeadMins: Number(s.walkOfficeTo608) || 5, // Direct walk from office to Sunway Gardens
+              preTransitLeadMins: Number(s.walkOfficeTo608) || 5,
+              terminusToStopBufferMins: 0,
               postBusRideMins: ride608 + transfer608,
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1072,10 +1045,11 @@
               stop: '鰂魚涌港鐵 → 九龍灣轉乘',
               extraTag: `港鐵往九龍灣(${walk86 + mtr86}分) + 小巴 86 (${transfer86}分)`,
               fare: '7.1',
-              // Must walk to MTR + ride MTR to Kowloon Bay BEFORE boarding Minibus 86!
               preTransitLeadMins: walk86 + mtr86,
+              terminusToStopBufferMins: 2,
               postBusRideMins: transfer86,
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: true,
               showLeavePill: true,
@@ -1090,10 +1064,11 @@
               stop: '鰂魚涌港鐵 → 牛頭角轉乘',
               extraTag: `港鐵往牛頭角(${walk5R + mtr5R}分) + 九巴 5R (${transfer5R}分)`,
               fare: '6.7',
-              // Must walk to MTR + ride MTR to Ngau Tau Kok BEFORE boarding KMB 5R!
               preTransitLeadMins: walk5R + mtr5R,
+              terminusToStopBufferMins: 2,
               postBusRideMins: transfer5R,
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: true,
               showLeavePill: true,
@@ -1106,7 +1081,7 @@
       if (state.activeTab === 'daily' || sharedActive) {
         if (state.dailyDir === 'out') {
           const miamiWalk = Number(s.walkMiamiFront) || 2;
-          const cullinanWalk = Number(s.walkCullinanBack) || 4;
+          const cullinanWalk = Number(s.walkCullinanBack) || 5;
           const oneVicWalk = Number(s.walkOneVictoria) || 4;
 
           return [
@@ -1120,8 +1095,10 @@
               extraTag: '總站直達 · 不經天璽海',
               fare: '7.3',
               preTransitLeadMins: oneVicWalk,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22XToKaiTak) || 11,
               destLabel: '約抵啟德站',
+              shortDestLabel: '抵啟德站',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1137,8 +1114,10 @@
               extraTag: '前站上車 · 較易有位',
               fare: '7.3',
               preTransitLeadMins: miamiWalk,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22DFrontToKaiTak) || 16,
               destLabel: '約抵啟德站',
+              shortDestLabel: '抵啟德站',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1154,8 +1133,10 @@
               extraTag: '同站加密班次',
               fare: '7.3',
               preTransitLeadMins: cullinanWalk,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22DBackToKaiTak) || 14,
               destLabel: '約抵啟德站',
+              shortDestLabel: '抵啟德站',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1171,8 +1152,10 @@
               extraTag: '前站上車 · 較易有位',
               fare: '7.3',
               preTransitLeadMins: miamiWalk,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22SFrontToKaiTak) || 18,
               destLabel: '約抵啟德站',
+              shortDestLabel: '抵啟德站',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1188,8 +1171,10 @@
               extraTag: '同站加密班次',
               fare: '7.3',
               preTransitLeadMins: cullinanWalk,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22SBackToKaiTak) || 16,
               destLabel: '約抵啟德站',
+              shortDestLabel: '抵啟德站',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1205,8 +1190,10 @@
               extraTag: '尖沙咀特快 · 經九龍城/土瓜灣',
               fare: '8.9',
               preTransitLeadMins: miamiWalk,
+              terminusToStopBufferMins: 0,
               postBusRideMins: 28,
               destLabel: '約抵尖沙咀',
+              shortDestLabel: '抵尖沙咀',
               actionVerb: '出門',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1229,8 +1216,10 @@
               extraTag: '直達維港1號',
               fare: '7.3',
               preTransitLeadMins: homeWalkKaiTak,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22XToKaiTak) || 11,
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: false,
               showLeavePill: homeWalkKaiTak > 0,
@@ -1246,8 +1235,10 @@
               extraTag: '往 Miami Quay / 承豐道',
               fare: '7.3',
               preTransitLeadMins: homeWalkKaiTak,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Math.max(8, (Number(s.ride22DBackToKaiTak) || 14) - 1),
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: false,
               showLeavePill: homeWalkKaiTak > 0,
@@ -1263,8 +1254,10 @@
               extraTag: '往 Miami Quay / 承豐道',
               fare: '7.3',
               preTransitLeadMins: homeWalkKaiTak,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride22SBackToKaiTak) || 16,
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: false,
               showLeavePill: homeWalkKaiTak > 0,
@@ -1280,8 +1273,10 @@
               extraTag: '直達 Miami Quay, 承豐道',
               fare: '8.9',
               preTransitLeadMins: walkTst,
+              terminusToStopBufferMins: 0,
               postBusRideMins: Number(s.ride20XHomeToMiami) || 30,
               destLabel: '約抵屋企',
+              shortDestLabel: '抵屋企',
               actionVerb: '出發',
               isTransferAfterMtr: false,
               showLeavePill: true,
@@ -1298,77 +1293,93 @@
       const defs = getActiveRouteDefinitions();
       const evaluated = defs.map(def => {
         const etaData = state.etas[def.etaLookupKey] || {
-          upcoming: [addMinutes(now, 6), addMinutes(now, 21), addMinutes(now, 36), addMinutes(now, 51)],
+          upcoming: [addMinutes(now, 6), addMinutes(now, 16), addMinutes(now, 26), addMinutes(now, 36)],
           prevDeparture: addMinutes(now, -10),
-          intervalMins: 15,
+          intervalMins: 10,
           isLive: false,
           sourceLabel: '參考班表'
         };
 
         const interval = etaData.intervalMins || 15;
+        const stopBuffer = def.terminusToStopBufferMins || 0;
 
         // 1. Filter out ANY departure strictly earlier than current time (depTime < now)
         const unExpiredList = etaData.upcoming.filter(t => t.getTime() >= now.getTime());
         const expiredList = etaData.upcoming.filter(t => t.getTime() < now.getTime());
 
         let effectivePrev = etaData.prevDeparture;
+        let prevIsUnreachableAhead = false;
         if (expiredList.length > 0) {
           effectivePrev = expiredList[expiredList.length - 1];
         }
 
-        // 2. For MTR transfer routes (off-work 86/5R), user must first travel from Quarry Bay office to Kowloon Bay / Ngau Tau Kok
-        // Allow a 2-minute tight-rush buffer (e.g., walking faster through MTR), skip impossible buses before reaching transfer stop
+        // 2. For MTR transfer routes (off-work 86/5R), keep real-time API schedule intact:
+        //    - Move the tight/unreachable trip right before transfer arrival into "上一班開車"
+        //      so user still sees the real-time previous/missed trip (e.g. 19:26) in expanded details!
+        //    - Select the first reachable trip after MTR + walk + stopBuffer as primary recommendation.
         let candidateList = [...unExpiredList];
         if (def.isTransferAfterMtr) {
-          const earliestReachTransferMs = now.getTime() + Math.max(0, def.preTransitLeadMins - 2) * 60000;
-          const unreachableBuses = candidateList.filter(t => t.getTime() < earliestReachTransferMs);
+          const earliestReachTransferMs = now.getTime() + def.preTransitLeadMins * 60000;
+          const unreachableBuses = candidateList.filter(t => (t.getTime() + stopBuffer * 60000) < earliestReachTransferMs);
           if (unreachableBuses.length > 0) {
             effectivePrev = unreachableBuses[unreachableBuses.length - 1];
+            prevIsUnreachableAhead = effectivePrev.getTime() >= now.getTime();
           }
-          candidateList = candidateList.filter(t => t.getTime() >= earliestReachTransferMs);
+          candidateList = candidateList.filter(t => (t.getTime() + stopBuffer * 60000) >= earliestReachTransferMs);
         }
 
-        // Ensure at least 3 future departures exist
         while (candidateList.length < 3) {
           const last = candidateList[candidateList.length - 1] || addMinutes(now, def.preTransitLeadMins + 3);
           candidateList.push(addMinutes(last, interval));
         }
 
         const primaryDep = candidateList[0];
-        const waitMins = Math.max(0, diffMinutesCeil(primaryDep, now));
-        const leaveTime = addMinutes(primaryDep, -def.preTransitLeadMins);
+        const totalWaitFromNow = Math.max(0, diffMinutesCeil(primaryDep, now));
+        const stopWaitMins = def.isTransferAfterMtr
+          ? Math.max(0, totalWaitFromNow + stopBuffer - def.preTransitLeadMins)
+          : totalWaitFromNow;
+
+        const leaveTime = addMinutes(primaryDep, stopBuffer - def.preTransitLeadMins);
         const isPastLeaveTime = now.getTime() >= leaveTime.getTime();
-        const arriveTime = addMinutes(primaryDep, def.postBusRideMins);
+        const minsUntilLeave = Math.max(0, diffMinutesCeil(leaveTime, now));
+        const arriveTime = addMinutes(primaryDep, stopBuffer + def.postBusRideMins);
 
         const nextTrips = [1, 2].map(offsetIdx => {
           const dep = candidateList[offsetIdx] || addMinutes(primaryDep, offsetIdx * interval);
+          const tripTotalWait = Math.max(0, diffMinutesCeil(dep, now));
+          const tripStopWait = def.isTransferAfterMtr
+            ? Math.max(0, tripTotalWait + stopBuffer - def.preTransitLeadMins)
+            : tripTotalWait;
           return {
             offsetIdx,
             dep,
-            waitMins: Math.max(0, diffMinutesCeil(dep, now)),
-            leaveTime: addMinutes(dep, -def.preTransitLeadMins),
-            arriveTime: addMinutes(dep, def.postBusRideMins)
+            waitMins: tripTotalWait,
+            stopWaitMins: tripStopWait,
+            leaveTime: addMinutes(dep, stopBuffer - def.preTransitLeadMins),
+            arriveTime: addMinutes(dep, stopBuffer + def.postBusRideMins)
           };
         });
 
-        const prevMinsAgo = Math.max(1, diffMinutesRound(now, effectivePrev));
+        const prevMinsDiff = Math.max(1, Math.abs(diffMinutesRound(now, effectivePrev)));
 
         return {
           ...def,
           etaData,
           primaryDep,
-          waitMins,
+          waitMins: totalWaitFromNow,
+          stopWaitMins,
           leaveTime,
           isPastLeaveTime,
+          minsUntilLeave,
           arriveTime,
           nextTrips,
           prevDeparture: effectivePrev,
-          prevMinsAgo,
+          prevMinsDiff,
+          prevIsUnreachableAhead,
           isFastest: false
         };
       });
 
-      // Objective "最快" tag strictly among valid, un-expired routes based on earliest arrival time
       const candidates = evaluated.filter(r => r.includeInFastest && r.primaryDep.getTime() >= now.getTime());
       if (candidates.length > 0) {
         let earliest = candidates[0];
@@ -1386,86 +1397,87 @@
     // =========================================================================
     // 5. UI COMPONENT RENDERERS
     // =========================================================================
-    function renderLockedBanner(evaluatedRoutes, now) {
-      const bannerEl = document.getElementById('lockedBanner');
-      if (!bannerEl) return;
-
+    function renderTopStatusBanner(evaluatedRoutes, now) {
       const sharedActive = isDailyShareModeActive();
-      if (!state.locked || (state.activeTab === 'settings' && !sharedActive)) {
-        bannerEl.classList.add('hidden');
-        bannerEl.innerHTML = '';
-        return;
-      }
+      if (state.activeTab === 'settings' && !sharedActive) return '';
 
-      const route = evaluatedRoutes.find(r => r.key === state.locked.routeKey);
-      if (!route) {
-        state.locked = null;
-        bannerEl.classList.add('hidden');
-        bannerEl.innerHTML = '';
-        return;
-      }
+      // Ultra-simple Locked Route Top Banner: ONLY shows route, departure time, and remaining minutes
+      if (state.locked) {
+        const route = evaluatedRoutes.find(r => r.key === state.locked.routeKey);
+        if (!route) {
+          state.locked = null;
+        } else {
+          const offset = state.locked.tripOffset || 0;
+          const verb = route.actionVerb || '出門';
+          let depTime = route.primaryDep;
+          let minsUntilLeave = route.minsUntilLeave;
+          let isPastLeave = route.isPastLeaveTime;
 
-      const offset = state.locked.tripOffset || 0;
-      let depTime = route.primaryDep;
-      let leaveTime = route.leaveTime;
-      let arriveTime = route.arriveTime;
+          if (offset > 0) {
+            const subTrip = route.nextTrips.find(t => t.offsetIdx === offset);
+            if (subTrip) {
+              depTime = subTrip.dep;
+              minsUntilLeave = Math.max(0, diffMinutesCeil(subTrip.leaveTime, now));
+              isPastLeave = now.getTime() >= subTrip.leaveTime.getTime();
+            }
+          }
 
-      if (offset > 0) {
-        const subTrip = route.nextTrips.find(t => t.offsetIdx === offset);
-        if (subTrip) {
-          depTime = subTrip.dep;
-          leaveTime = subTrip.leaveTime;
-          arriveTime = subTrip.arriveTime;
+          const seqLabel = offset === 0 ? '最近一班' : offset === 1 ? '下一班' : '再下一班';
+          const countdownText = isPastLeave || minsUntilLeave <= 0
+            ? `立即${verb}`
+            : `仲有 ${minsUntilLeave} 分鐘${verb}`;
+
+          return `
+            <section class="banner-card p-3.5 tabular-nums">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full shrink-0">已鎖定</span>
+                  <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">
+                    ${route.operator} ${route.number}（${seqLabel}）· ${fmtHHMM(depTime)} 開車
+                  </span>
+                </div>
+                <button type="button" id="unlockBannerBtn" class="sub-pill text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0 active:scale-95 transition">
+                  取消鎖定
+                </button>
+              </div>
+
+              <div class="mt-2.5 flex items-baseline justify-between gap-2">
+                <span class="text-2xl font-black tracking-tight leading-none ${isPastLeave || minsUntilLeave <= 0 ? 'text-red-500' : ''}" style="${isPastLeave || minsUntilLeave <= 0 ? '' : 'color: var(--gold);'}">
+                  ${countdownText}
+                </span>
+                <span class="text-[11px] font-semibold shrink-0" style="color: var(--text-muted);">
+                  點擊已鎖定卡片取消
+                </span>
+              </div>
+            </section>
+          `;
         }
       }
 
-      const waitMins = Math.max(0, diffMinutesCeil(depTime, now));
-      const isUrgent = now.getTime() >= leaveTime.getTime();
-      const seqLabel = offset === 0 ? '最近一班' : offset === 1 ? '下一班' : '再下一班';
-      const verb = route.actionVerb || '出門';
-      const leadLabel = route.isTransferAfterMtr ? `前程 ${route.preTransitLeadMins} 分` : `步行 ${route.preTransitLeadMins} 分`;
+      // Ultra-simple Unlocked Top Status Banner: Clean recommendation + remaining minutes pill only
+      const fastestRoute = evaluatedRoutes.find(r => r.isFastest) || evaluatedRoutes[0];
+      if (!fastestRoute) return '';
 
-      bannerEl.classList.remove('hidden');
-      bannerEl.innerHTML = `
-        <div class="banner-card p-3">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full shrink-0">已鎖定</span>
-              <span class="text-sm font-black truncate" style="color: var(--text-primary);">
-                ${route.operator} ${route.number} · ${seqLabel}
-              </span>
-            </div>
-            <button type="button" id="unlockBannerBtn" class="sub-pill text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0 active:scale-95 transition">
-              取消鎖定
-            </button>
-          </div>
+      const verb = fastestRoute.actionVerb || '出門';
+      const prefixLabel = (state.activeTab === 'commute' && !sharedActive)
+        ? (state.commuteDir === 'toWork' ? '最快抵公司' : '最快返屋企')
+        : (state.dailyDir === 'out' ? '最快出啟德' : '最快返屋企');
 
-          <div class="grid grid-cols-2 gap-2">
-            <div class="sub-pill rounded-xl p-2.5 flex flex-col justify-between">
-              <span class="text-[11px] font-bold" style="color: var(--text-secondary);">開車時間</span>
-              <div class="flex items-baseline gap-1.5 mt-0.5 tabular-nums">
-                <span class="text-xl font-black" style="color: var(--text-primary);">${fmtHHMM(depTime)}</span>
-                <span class="text-xs font-extrabold" style="color: var(--gold);">等 ${waitMins} 分</span>
-              </div>
-              <span class="text-[11px] font-semibold mt-0.5 tabular-nums" style="color: var(--text-secondary);">
-                ${fmtHHMM(arriveTime)} ${route.destLabel}
-              </span>
-            </div>
+      const pillText = fastestRoute.isPastLeaveTime || fastestRoute.minsUntilLeave <= 0
+        ? `立即${verb}`
+        : `仲有 ${fastestRoute.minsUntilLeave} 分鐘${verb}`;
 
-            <div class="sub-pill rounded-xl p-2.5 flex flex-col justify-between">
-              <span class="text-[11px] font-bold" style="color: var(--text-secondary);">建議${verb}時間</span>
-              <div class="mt-1">
-                ${isUrgent
-                  ? `<span class="urgent-pill inline-block text-xs px-3 py-1 rounded-full">立即${verb}</span>`
-                  : `<span class="gold-pill inline-block text-xs px-2.5 py-1 rounded-full tabular-nums">建議 ${fmtHHMM(leaveTime)} ${verb}</span>`
-                }
-              </div>
-              <span class="text-[10px] font-semibold mt-1 truncate" style="color: var(--text-muted);">
-                ${leadLabel} · ${route.stop}
-              </span>
-            </div>
-          </div>
-        </div>
+      const pillClass = fastestRoute.isPastLeaveTime || fastestRoute.minsUntilLeave <= 0
+        ? 'urgent-pill'
+        : 'gold-pill';
+
+      return `
+        <section class="surface-card p-3 flex items-center justify-between gap-2 tabular-nums">
+          <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">
+            ${prefixLabel}：${fastestRoute.operator} ${fastestRoute.number}（約 ${fmtHHMM(fastestRoute.arriveTime)} ${fastestRoute.shortDestLabel}）
+          </span>
+          <span class="${pillClass} text-xs px-2.5 py-1 rounded-full shrink-0">${pillText}</span>
+        </section>
       `;
     }
 
@@ -1488,7 +1500,19 @@
         ? `前程 ${route.preTransitLeadMins} 分`
         : `步行 ${route.preTransitLeadMins} 分`;
 
-      const totalTripMins = route.preTransitLeadMins + route.postBusRideMins;
+      const waitSubText = route.isTransferAfterMtr
+        ? `（轉車站等 ${route.stopWaitMins} 分）`
+        : `（等 ${route.waitMins} 分）`;
+
+      const totalTripMins = route.preTransitLeadMins + (route.terminusToStopBufferMins || 0) + route.postBusRideMins;
+
+      const prevRowLabel = route.prevIsUnreachableAhead
+        ? '上一班 (API)：'
+        : '上一班開車：';
+
+      const prevRowValue = route.prevIsUnreachableAhead
+        ? `${fmtHHMM(route.prevDeparture)}（${route.prevMinsDiff} 分鐘後開 · 港鐵前程趕不及）`
+        : `${fmtHHMM(route.prevDeparture)}（約 ${route.prevMinsDiff} 分鐘前開出）`;
 
       return `
         <article class="surface-card ${isCardLocked ? 'locked-card' : ''} p-3.5 cursor-pointer select-none" data-lock-route="${route.key}">
@@ -1527,7 +1551,7 @@
                 <span class="text-2xl font-black leading-none" style="color: var(--text-primary);">${fmtHHMM(route.primaryDep)}</span>
                 <span class="text-xs font-bold" style="color: var(--text-secondary);">開車</span>
               </div>
-              <span class="text-xs font-extrabold mt-1 tabular-nums" style="color: var(--text-secondary);">（等 ${route.waitMins} 分）</span>
+              <span class="text-xs font-extrabold mt-1 tabular-nums" style="color: var(--text-secondary);">${waitSubText}</span>
               <span class="text-xs font-extrabold mt-0.5 tabular-nums" style="color: var(--text-primary);">
                 ${fmtHHMM(route.arriveTime)} ${route.destLabel}
               </span>
@@ -1535,21 +1559,22 @@
             </div>
           </div>
 
-          <!-- Expanded Trip Details -->
+          <!-- Expanded Trip Details: Always preserves real-time API Previous, Next, and Second Next trips -->
           ${isExpanded ? `
             <div class="mt-3 pt-2.5 border-t text-xs space-y-1.5 tabular-nums" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-              <div class="flex items-center justify-between">
-                <span>上一班開車：</span>
-                <span class="font-bold">${fmtHHMM(route.prevDeparture)}（約 ${route.prevMinsAgo} 分鐘前開出）</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="shrink-0">${prevRowLabel}</span>
+                <span class="font-bold text-right">${prevRowValue}</span>
               </div>
               ${route.nextTrips.map(t => {
                 const label = t.offsetIdx === 1 ? '下一班 (API)：' : '再下一班 (API)：';
                 const isSubLocked = isCardLocked && state.locked.tripOffset === t.offsetIdx;
+                const subWaitLabel = route.isTransferAfterMtr ? `轉車站等${t.stopWaitMins}分` : `等${t.waitMins}分`;
                 return `
                   <div class="flex items-center justify-between gap-2 py-0.5">
-                    <span>${label}</span>
+                    <span class="shrink-0">${label}</span>
                     <button type="button" class="lock-subtrip-btn text-right font-extrabold px-2 py-0.5 rounded-md transition ${isSubLocked ? 'gold-pill' : ''}" style="${isSubLocked ? '' : 'color: var(--text-primary);'}" data-route="${route.key}" data-offset="${t.offsetIdx}">
-                      ${fmtHHMM(t.dep)}（等${t.waitMins}分 · ${fmtHHMM(t.leaveTime)}${verb} · ${fmtHHMM(t.arriveTime)}到）
+                      ${fmtHHMM(t.dep)}（${subWaitLabel} · ${fmtHHMM(t.leaveTime)}${verb} · ${fmtHHMM(t.arriveTime)}到）
                     </button>
                   </div>
                 `;
@@ -1570,76 +1595,16 @@
 
     function renderCommuteTab(evaluatedRoutes, now) {
       const isToWork = state.commuteDir === 'toWork';
-      const fastestRoute = evaluatedRoutes.find(r => r.isFastest) || evaluatedRoutes[0];
+      const topStatusHtml = renderTopStatusBanner(evaluatedRoutes, now);
 
-      // Meeting time assessment for To-Work mode
-      let meetingPanelHtml = '';
-      if (isToWork) {
-        const meetingPresets = ['09:00', '09:30', '10:00', '10:30'];
-        const targetMeeting = getTargetMeetingDate(now);
-        const countdownText = formatCountdownDetailed(targetMeeting, now);
-        const bestArrive = fastestRoute ? fastestRoute.arriveTime : addMinutes(now, 35);
-        const marginMins = diffMinutesRound(targetMeeting, bestArrive);
-        const isOnTime = marginMins >= 0;
-
-        meetingPanelHtml = `
-          <section class="surface-card p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold" style="color: var(--text-secondary);">目標開會時間</span>
-              <span class="gold-outline-pill text-xs px-2.5 py-0.5 rounded-full tabular-nums">${countdownText}</span>
-            </div>
-
-            <div class="grid grid-cols-5 gap-1.5">
-              ${meetingPresets.map(t => {
-                const active = !state.isCustomMeeting && state.selectedMeetingTime === t;
-                return `
-                  <button type="button" class="meeting-preset-btn py-2 rounded-xl text-xs font-extrabold tabular-nums transition ${active ? 'gold-pill' : 'sub-pill'}" data-time="${t}">
-                    ${t}
-                  </button>
-                `;
-              }).join('')}
-              <button type="button" id="customMeetingToggleBtn" class="py-2 rounded-xl text-xs font-extrabold transition ${state.isCustomMeeting ? 'gold-pill' : 'sub-pill'}">
-                自訂
-              </button>
-            </div>
-
-            ${state.isCustomMeeting ? `
-              <div class="flex items-center justify-between gap-2 pt-0.5">
-                <label for="customMeetingInput" class="text-xs font-bold" style="color: var(--text-secondary);">自訂開會時間：</label>
-                <input id="customMeetingInput" type="time" value="${state.customMeetingTime}" class="sub-pill rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums" style="color: var(--text-primary);" />
-              </div>
-            ` : ''}
-
-            <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border-subtle);">
-              <button type="button" id="toggleBreakfastBtn" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition ${state.includeBreakfast ? 'gold-pill' : 'sub-pill'}">
-                <span>☕ 買早餐 / 咖啡 (+${Number(state.settings.breakfastMins) || 8} 分鐘)</span>
-                <span>${state.includeBreakfast ? '已開啟 ✓' : '未開啟'}</span>
-              </button>
-            </div>
-
-            <div class="sub-pill rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs tabular-nums">
-              <span class="font-bold" style="color: var(--text-secondary);">
-                最快 ${fastestRoute ? `${fastestRoute.operator} ${fastestRoute.number}` : '--'}（${fmtHHMM(bestArrive)} 抵公司）
-              </span>
-              <span class="font-black ${isOnTime ? 'text-emerald-400' : 'text-red-400'}">
-                ${isOnTime ? `預計早到 ${marginMins} 分鐘` : `預計遲到 ${Math.abs(marginMins)} 分鐘`}
-              </span>
-            </div>
-          </section>
-        `;
-      } else if (fastestRoute) {
-        meetingPanelHtml = `
-          <section class="surface-card p-3 flex items-center justify-between gap-2 tabular-nums">
-            <span class="text-xs font-extrabold" style="color: var(--text-primary);">
-              最快返屋企：${fastestRoute.operator} ${fastestRoute.number}（約 ${fmtHHMM(fastestRoute.arriveTime)} 抵屋企）
-            </span>
-            ${fastestRoute.isPastLeaveTime
-              ? `<span class="urgent-pill text-xs px-2.5 py-1 rounded-full shrink-0">立即出發</span>`
-              : `<span class="gold-pill text-xs px-2.5 py-1 rounded-full shrink-0">建議 ${fmtHHMM(fastestRoute.leaveTime)} 出發</span>`
-            }
-          </section>
-        `;
-      }
+      const breakfastBarHtml = isToWork ? `
+        <section class="surface-card p-2">
+          <button type="button" id="toggleBreakfastBtn" class="w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between transition ${state.includeBreakfast ? 'gold-pill' : 'sub-pill'}">
+            <span>☕ 買早餐 / 咖啡 (+${Number(state.settings.breakfastMins) || 8} 分鐘)</span>
+            <span>${state.includeBreakfast ? '已開啟 ✓' : '未開啟'}</span>
+          </button>
+        </section>
+      ` : '';
 
       return `
         <!-- Direction Switcher -->
@@ -1652,7 +1617,9 @@
           </button>
         </div>
 
-        ${meetingPanelHtml}
+        ${topStatusHtml}
+
+        ${breakfastBarHtml}
 
         <!-- Route Cards -->
         <div class="flex flex-col gap-2.5">
@@ -1663,6 +1630,7 @@
 
     function renderDailyTab(evaluatedRoutes, now) {
       const isOut = state.dailyDir === 'out';
+      const topStatusHtml = renderTopStatusBanner(evaluatedRoutes, now);
 
       const subControlHtml = !isOut ? `
         <div class="surface-card p-1.5 grid grid-cols-2 gap-1.5">
@@ -1685,6 +1653,8 @@
             返屋企
           </button>
         </div>
+
+        ${topStatusHtml}
 
         ${subControlHtml}
 
@@ -1874,8 +1844,6 @@
         });
 
         const evaluatedRoutes = evaluateRoutes(now);
-        renderLockedBanner(evaluatedRoutes, now);
-
         const mainEl = document.getElementById('mainContainer');
         if (!mainEl) return;
 
@@ -1959,30 +1927,6 @@
           renderApp();
         };
       });
-
-      document.querySelectorAll('.meeting-preset-btn').forEach(btn => {
-        btn.onclick = () => {
-          state.isCustomMeeting = false;
-          state.selectedMeetingTime = btn.dataset.time;
-          renderApp();
-        };
-      });
-
-      const customToggle = document.getElementById('customMeetingToggleBtn');
-      if (customToggle) {
-        customToggle.onclick = () => {
-          state.isCustomMeeting = !state.isCustomMeeting;
-          renderApp();
-        };
-      }
-
-      const customInput = document.getElementById('customMeetingInput');
-      if (customInput) {
-        customInput.onchange = e => {
-          state.customMeetingTime = e.target.value || '09:30';
-          renderApp();
-        };
-      }
 
       const breakfastBtn = document.getElementById('toggleBreakfastBtn');
       if (breakfastBtn) {
@@ -2100,7 +2044,7 @@
       renderApp();
       restartAutoRefreshTimer();
 
-      // 1-second tick for live clock, meeting countdown, and automatic minute roll-over
+      // 1-second tick for live clock and automatic minute roll-over
       setInterval(() => {
         const now = new Date();
         const clockEl = document.getElementById('headerClock');
@@ -2108,14 +2052,12 @@
         updateApiTelemetryBar();
 
         const curMin = now.getMinutes();
-        const isToWorkView = state.activeTab === 'commute' && !isDailyShareModeActive() && state.commuteDir === 'toWork';
-        if (isToWorkView || curMin !== lastRenderedMinute) {
+        if (curMin !== lastRenderedMinute) {
           lastRenderedMinute = curMin;
           renderApp();
         }
       }, 1000);
 
-      // Immediate background API fetch
       refreshAllEtas(false);
     }
 
