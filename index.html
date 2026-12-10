@@ -2,12 +2,12 @@
 <html lang="zh-HK" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v4.8</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>啟德返工易 v4.9</title>
+  <script src="https://cdn.tailwindcss.com" onerror="window.__tailwindFailed=true"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -288,13 +288,14 @@
 <body>
   <div class="status-bar-backdrop"></div>
   <div id="toast" class="toast">已更新</div>
+  <div id="tailwindFallbackWarning" class="hidden" style="max-width:480px;margin:0 auto;padding:8px 14px;font-size:11px;font-weight:700;color:#fbbf24;">Tailwind 未能載入，已用後備樣式顯示；部分排版可能有差異。請檢查網絡後重新整理。</div>
 
   <div id="appShell" class="app-shell px-3.5">
     <!-- 頂部狀態列 -->
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.8</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9</span>
         <span id="shareModeBadge" class="hidden stop-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0">日常分享版</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -357,12 +358,42 @@
     }
 
     // =========================================================================
-    // 2. 預設設定、網址參數與全域狀態 (v4.8)
+    // 2. 預設設定、網址參數與全域狀態 (v4.9)
+    // 注意：STORAGE_KEY / STOP_CACHE_KEY / PREV_API_CACHE_KEY 刻意保留 v4_8，
+    // 避免升級後清掉用家已儲存嘅設定。
     // =========================================================================
     const STORAGE_KEY = 'kaitak_commute_v4_8_settings';
     const STOP_CACHE_KEY = 'kaitak_commute_v4_8_stop_cache';
     const PREV_API_CACHE_KEY = 'kaitak_prev_api_v48';
     const SHARE_DAILY_URL = 'https://caszse.github.io/kaitak-commute/?tab=daily&share=1';
+
+    // =========================================================================
+    // v4.9 新增：集中設定（CONFIG）— 車費與車站假設只喺呢度改
+    // 車費只係參考價，營運商加價時只需改下面嘅 FARES，唔使逐個路線搵。
+    // 5R 放工站假設：優先用 API 返嚟嘅站名搵「牛頭角站」，搵唔到先用
+    // 下面嘅 seq / stopId 做後備（見 fetchKmb5REtas）。
+    // =========================================================================
+    const APP_CONFIG = {
+      version: 'v4.9',
+      fares: {
+        '86': '7.1',
+        '5R_toWork': '6.7',
+        '5R_offWork': '8.1',
+        '608': '9.8',
+        '22X': '7.3',
+        '22D': '7.3',
+        '22S': '7.3',
+        '20X': '8.9'
+      },
+      kmb5R: {
+        offWorkStopName: '牛頭角站',
+        offWorkStopSeq: '8',
+        offWorkStopId: 'KT335'
+      }
+    };
+    // 固定班距推算出嚟嘅參考班表，唔係官方時刻表（見 generateFallbackDepartures）。
+    const REFERENCE_SCHEDULE_LABEL = '參考班表 — 固定班距估算，非官方時刻表';
+
 
     const DEFAULT_SETTINGS = {
       theme: 'dark',
@@ -425,6 +456,8 @@
       etas: {},
       lastApiReturnAt: null,
       lastApiLiveCount: 0,
+      apiErrors: [],
+      lastApiError: null,
       isFetching: false,
       nextRefreshAt: Date.now() + 30000,
       refreshTimerId: null
@@ -505,7 +538,17 @@
       } catch (e) {}
     }
 
-    function copyTextToClipboard(text) {
+    // v4.9: 優先用 navigator.clipboard，舊嘅 document.execCommand 只係後備
+    // （剪貼簿 API 用唔到／被拒絕先用）。回傳 Promise<boolean>。
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {
+        console.warn('剪貼簿 API 複製失敗，改用後備方法：', e);
+      }
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -521,8 +564,23 @@
         document.body.removeChild(ta);
         return ok;
       } catch (e) {
+        console.warn('複製失敗：', e);
         return false;
       }
+    }
+
+    // v4.9: 記錄 API 錯誤（路線、時間、錯誤訊息），唔再靜靜哋吞咗。
+    // 成功攞到實時數據嗰陣會清掉 lastApiError（見 refreshAllEtas）。
+    function recordApiError(source, err) {
+      const entry = {
+        source,
+        time: new Date(),
+        message: String((err && err.message) || err || '未知錯誤')
+      };
+      console.warn('API 同步失敗：', source, entry.message, entry.time);
+      state.lastApiError = entry;
+      state.apiErrors = (state.apiErrors || []).concat([entry]).slice(-10);
+      try { updateApiTelemetryBar(); } catch (e) { console.warn('更新 API 狀態列失敗：', e); }
     }
 
     let stopNameCache = {};
@@ -652,7 +710,10 @@
           prevDeparture: prevDate,
           intervalMins: headwayMins,
           isLive: false,
-          sourceLabel: '參考班表'
+          sourceLabel: REFERENCE_SCHEDULE_LABEL,
+          liveCount: 0,
+          hasEstimated: true,
+          estimatedCount: 8
         };
       });
     }
@@ -736,7 +797,7 @@
             }
           }
         }
-      } catch (e) {}
+      } catch (e) { recordApiError('小巴 86 API', e); }
       return out;
     }
 
@@ -752,22 +813,29 @@
         }
         return nameTc;
       } catch (e) {
+        console.warn('查九巴站名失敗：', stopId, e);
         return '';
       }
     }
 
-    // 九巴 5R（返工：承豐道 Miami Quay 對出；放工：精準鎖定 outbound 第 8 站 牛頭角站 KT335）
+    // 九巴 5R（返工：承豐道 Miami Quay 對出；放工：優先用站名搵牛頭角站，seq 8 / KT335 只係後備）
     async function fetchKmb5REtas() {
       const out = { toWork: [], offWork: [] };
       try {
-        const outStopsRes = await fetchWithTimeout('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/5R/outbound/1', 5500).catch(() => null);
+        const outStopsRes = await fetchWithTimeout('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/5R/outbound/1', 5500).catch(err => { recordApiError('九巴 5R API', err); return null; });
         const outStops = Array.isArray(outStopsRes?.data) ? outStopsRes.data : [];
 
         if (outStops.length > 0) {
-          // 1) 精準鎖定第 8 站 牛頭角站 (KT335)（seq === '8' 或 index 7）
-          const stop8Obj = outStops.find(s => String(s.seq) === '8') || outStops[7];
+          // v4.9: 1) 放工站優先用站名搵「牛頭角站」（APP_CONFIG.kmb5R.offWorkStopName）。
+          // 先查各站名，搵到先用；搵唔到先用 seq 8（KT335）做後備，路線改站都唔會
+          // 靜靜哋鎖錯站。
+          const allNames = await Promise.all(outStops.map(s => resolveKmbStopName(s.stop)));
+          const nameIdx = allNames.findIndex(n => n.includes(APP_CONFIG.kmb5R.offWorkStopName));
+          const stop8Obj = nameIdx !== -1
+            ? outStops[nameIdx]
+            : (outStops.find(s => String(s.seq) === APP_CONFIG.kmb5R.offWorkStopSeq) || outStops[7]);
           if (stop8Obj && stop8Obj.stop) {
-            const eta8Res = await fetchWithTimeout(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${stop8Obj.stop}`, 5500).catch(() => null);
+            const eta8Res = await fetchWithTimeout(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${stop8Obj.stop}`, 5500).catch(err => { recordApiError('九巴 5R API', err); return null; });
             const rows8 = (eta8Res?.data || []).filter(r => String(r.route) === '5R' && (!r.dir || r.dir === 'O'));
             if (rows8.length > 0) {
               out.offWork = parseIsoTimes(rows8, 'eta');
@@ -780,14 +848,14 @@
           const miamiIdx = earlyNames.findIndex(n => n.includes('承豐道') || n.includes('Miami') || n.includes('啟德橋'));
           const boardWorkStop = miamiIdx !== -1 ? earlyStops[miamiIdx] : (earlyStops[1] || earlyStops[0]);
           if (boardWorkStop && boardWorkStop.stop) {
-            const etaWorkRes = await fetchWithTimeout(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${boardWorkStop.stop}`, 5500).catch(() => null);
+            const etaWorkRes = await fetchWithTimeout(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${boardWorkStop.stop}`, 5500).catch(err => { recordApiError('九巴 5R API', err); return null; });
             const rowsWork = (etaWorkRes?.data || []).filter(r => String(r.route) === '5R' && (!r.dir || r.dir === 'O'));
             if (rowsWork.length > 0) {
               out.toWork = parseIsoTimes(rowsWork, 'eta');
             }
           }
         }
-      } catch (e) {}
+      } catch (e) { recordApiError('九巴 5R API', e); }
       return out;
     }
 
@@ -803,6 +871,7 @@
         }
         return nameTc;
       } catch (e) {
+        console.warn('查城巴站名失敗：', stopId, e);
         return '';
       }
     }
@@ -834,6 +903,7 @@
         const rows = (etaRes?.data || []).filter(r => !r.dir || r.dir === dirCode);
         return parseIsoTimes(rows, 'eta');
       } catch (e) {
+        recordApiError('城巴 ' + route + ' API', e);
         return [];
       }
     }
@@ -873,7 +943,10 @@
             prevDeparture: prevDate,
             intervalMins: headwayMins,
             isLive: true,
-            sourceLabel: label
+            sourceLabel: label,
+            liveCount: futureOnly.slice(0, 8).length,
+            hasEstimated: false,
+            estimatedCount: 0
           };
         }
       };
@@ -904,7 +977,7 @@
         applyLive('22S_home', ctb22S.home, '城巴實時 API', 15);
         applyLive('20X_out', ctb20X.out, '城巴實時 API', 15);
         applyLive('20X_home', ctb20X.home, '城巴實時 API', 15);
-      } catch (e) {}
+      } catch (e) { recordApiError('refreshAllEtas', e); }
 
       // 嚴格剔除早於現在時間（t < now）的過期班次，並更新上一班開車時間
       const currentNow = new Date();
@@ -920,14 +993,24 @@
         const dynamicInterval = computeDynamicHeadwayMins(entry.upcoming, entry.intervalMins || specInterval);
         entry.intervalMins = dynamicInterval;
 
+        // v4.9: 補出嚟嘅班次係用班距估算，唔係實時，要標明，唔可以同實時撈埋一齊當實時。
+        const realCount = entry.upcoming.length;
         while (entry.upcoming.length < 8) {
           const last = entry.upcoming[entry.upcoming.length - 1] || currentNow;
           entry.upcoming.push(addMinutes(last, dynamicInterval));
           if (entry.upcoming.length === 1) {
             entry.isLive = false;
-            entry.sourceLabel = '參考班表';
+            entry.sourceLabel = REFERENCE_SCHEDULE_LABEL;
           }
         }
+        const addedEstimated = entry.upcoming.length - realCount;
+        entry.liveCount = entry.isLive ? realCount : 0;
+        entry.estimatedCount = addedEstimated;
+        entry.hasEstimated = addedEstimated > 0 || !entry.isLive;
+        if (entry.isLive && addedEstimated > 0 && !entry.sourceLabel.includes('估算')) {
+          entry.sourceLabel = entry.sourceLabel + ' + 估算';
+        }
+        if (!entry.isLive) entry.sourceLabel = REFERENCE_SCHEDULE_LABEL;
 
         const { prevDate } = deriveAccuratePrevDeparture(key, entry.upcoming, dynamicInterval, currentNow);
         entry.prevDeparture = prevDate;
@@ -936,6 +1019,8 @@
       state.isFetching = false;
       state.lastApiReturnAt = new Date();
       state.lastApiLiveCount = liveCount;
+      // v4.9: 攞到實時數據就清掉上次嘅 API 失敗提示；全軍覆沒就留低，等狀態列顯示。
+      if (liveCount > 0) state.lastApiError = null;
       const refreshSec = Number(state.settings.refreshIntervalSec) || 30;
       state.nextRefreshAt = Date.now() + refreshSec * 1000;
 
@@ -953,6 +1038,9 @@
         if (state.isFetching) {
           dotEl.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0';
           lastEl.textContent = '上次 API 回傳：同步中...';
+        } else if (state.lastApiError) {
+          dotEl.className = 'inline-block w-2 h-2 rounded-full bg-red-500 shrink-0';
+          lastEl.textContent = `API 同步失敗，已用參考班表 · ${fmtHHMMSS(state.lastApiError.time)}（${state.lastApiError.source}）`;
         } else if (state.lastApiReturnAt) {
           const isLive = state.lastApiLiveCount > 0;
           dotEl.className = `inline-block w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400' : 'bg-amber-400'} shrink-0`;
@@ -987,7 +1075,7 @@
             number: '86',
             stop: '承豐道 (Miami Quay 對出)',
             extraTag: `小巴 86 (${s.ride86ToKlb}分) + 港鐵 (${s.mtrKlbToQBay}分)${breakfastExtra ? ` + 早餐 (${breakfastExtra}分)` : ''}`,
-            fare: '7.1',
+            fare: APP_CONFIG.fares['86'],
             destLabel: '約抵公司',
             walkMins: Number(s.walkMiamiFront) || 2,
             rideAndWalkMins: (Number(s.ride86ToKlb) || 10) + (Number(s.mtrKlbToQBay) || 19) + (Number(s.walkQBayToOxford86) || 8) + breakfastExtra
@@ -999,7 +1087,7 @@
             number: '5R',
             stop: '承豐道 (Miami Quay 對出)',
             extraTag: `九巴 5R (${s.ride5RToNtk}分) + 港鐵 (${s.mtrNtkToQBay}分)${breakfastExtra ? ` + 早餐 (${breakfastExtra}分)` : ''}`,
-            fare: '6.7',
+            fare: APP_CONFIG.fares['5R_toWork'],
             destLabel: '約抵公司',
             walkMins: Number(s.walkMiamiFront) || 2,
             rideAndWalkMins: (Number(s.ride5RToNtk) || 17) + (Number(s.mtrNtkToQBay) || 19) + (Number(s.walkQBayToOxford5R) || 9) + breakfastExtra
@@ -1007,7 +1095,7 @@
         ];
       }
 
-      // 2. 放工 (返啟德)：城巴 608 + 小巴 86 + 九巴 5R（KT335 牛頭角站 $8.1）
+      // 2. 放工 (返啟德)：城巴 608 + 小巴 86 + 九巴 5R（牛頭角站，車費見 APP_CONFIG.fares）
       if (state.activeTab === 'commute' && state.commuteDir === 'offWork') {
         const preMtr86 = (Number(s.walkQBayToOxford86) || 8) + (Number(s.mtrKlbToQBay) || 19);
         const preMtr5R = (Number(s.walkQBayToOxford5R) || 9) + (Number(s.mtrNtkToQBay) || 19);
@@ -1019,7 +1107,7 @@
             number: '608',
             stop: '新威園, 英皇道',
             extraTag: `天寰, 沐安街落車(${s.ride608ToVictoriaSkye}分) → 轉22D/S/X返屋企(${s.transferVictoriaSkyeHome}分)`,
-            fare: '9.8',
+            fare: APP_CONFIG.fares['608'],
             destLabel: '約抵屋企',
             walkMins: Number(s.walkOfficeTo608) || 5,
             rideAndWalkMins: (Number(s.ride608ToVictoriaSkye) || 45) + (Number(s.transferVictoriaSkyeHome) || 16)
@@ -1031,7 +1119,7 @@
             number: '86',
             stop: '九龍灣站 / 德福花園（往啟德）',
             extraTag: `港鐵往九龍灣(${preMtr86}分) + 小巴 86 (${s.offWork86TransferHome}分)`,
-            fare: '7.1',
+            fare: APP_CONFIG.fares['86'],
             destLabel: '約抵屋企',
             walkMins: preMtr86,
             rideAndWalkMins: Number(s.offWork86TransferHome) || 12
@@ -1041,9 +1129,9 @@
             operator: '九巴',
             opColor: 'bg-red-600 text-white',
             number: '5R',
-            stop: '牛頭角站 (KT335) · 第 8 站',
+            stop: `牛頭角站 (${APP_CONFIG.kmb5R.offWorkStopId}) · 第 ${APP_CONFIG.kmb5R.offWorkStopSeq} 站`,
             extraTag: `港鐵往牛頭角(${preMtr5R}分) + 九巴 5R (${s.offWork5RTransferHome}分)`,
-            fare: '8.1',
+            fare: APP_CONFIG.fares['5R_offWork'],
             destLabel: '約抵屋企',
             walkMins: preMtr5R,
             rideAndWalkMins: Number(s.offWork5RTransferHome) || 14
@@ -1066,7 +1154,7 @@
             number: '22X',
             stop: '維港1號總站',
             extraTag: '唯一總站直達啟德站',
-            fare: '7.3',
+            fare: APP_CONFIG.fares['22X'],
             destLabel: '約抵啟德站',
             walkMins: walkOneVic,
             rideAndWalkMins: Number(s.ride22XToKaiTak) || 12
@@ -1078,7 +1166,7 @@
             number: '22D',
             stop: 'Miami Quay (前站) / 天璽．海 (後站)',
             extraTag: `雙站校準：前站 ${s.ride22DFrontToKaiTak}分 · 後站(+2分開) ${s.ride22DBackToKaiTak}分`,
-            fare: '7.3',
+            fare: APP_CONFIG.fares['22D'],
             destLabel: '約抵啟德站',
             isDualStop: true,
             backStopOffsetMins: 2,
@@ -1094,7 +1182,7 @@
             number: '22S',
             stop: 'Miami Quay (前站) / 天璽．海 (後站)',
             extraTag: `雙站校準：前站 ${s.ride22SFrontToKaiTak}分 · 後站(+2分開) ${s.ride22SBackToKaiTak}分`,
-            fare: '7.3',
+            fare: APP_CONFIG.fares['22S'],
             destLabel: '約抵啟德站',
             isDualStop: true,
             backStopOffsetMins: 2,
@@ -1110,7 +1198,7 @@
             number: '20X',
             stop: '維港．灣畔, 承豐道',
             extraTag: '直達尖沙咀 / 佐敦',
-            fare: '8.9',
+            fare: APP_CONFIG.fares['20X'],
             destLabel: '約抵尖沙咀',
             walkMins: isAtStop ? 0 : 5,
             rideAndWalkMins: 32
@@ -1130,7 +1218,7 @@
           number: '22X',
           stop: '啟德 - 港鐵 A 出口；沐安街',
           extraTag: '直達維港1號',
-          fare: '7.3',
+          fare: APP_CONFIG.fares['22X'],
           destLabel: '約抵屋企',
           walkMins: exitAWalk,
           rideAndWalkMins: 15
@@ -1142,7 +1230,7 @@
           number: '22D',
           stop: '啟德 - 港鐵 A 出口；沐安街',
           extraTag: '往 Miami Quay / 承豐道',
-          fare: '7.3',
+          fare: APP_CONFIG.fares['22D'],
           destLabel: '約抵屋企',
           walkMins: exitAWalk,
           rideAndWalkMins: 17
@@ -1154,7 +1242,7 @@
           number: '22S',
           stop: '啟德 - AIRSIDE / 港鐵 A 出口',
           extraTag: '往 Miami Quay / 承豐道',
-          fare: '7.3',
+          fare: APP_CONFIG.fares['22S'],
           destLabel: '約抵屋企',
           walkMins: exitAWalk,
           rideAndWalkMins: 20
@@ -1166,7 +1254,7 @@
           number: '20X',
           stop: '金馬倫道, 彌敦道',
           extraTag: '直達 Miami Quay, 承豐道',
-          fare: '8.9',
+          fare: APP_CONFIG.fares['20X'],
           destLabel: '約抵屋企',
           walkMins: tstWalk,
           rideAndWalkMins: Number(s.ride20XHomeToMiami) || 35
@@ -1182,7 +1270,10 @@
           prevDeparture: addMinutes(now, -8),
           intervalMins: 12,
           isLive: false,
-          sourceLabel: '參考班表'
+          sourceLabel: REFERENCE_SCHEDULE_LABEL,
+          liveCount: 0,
+          hasEstimated: true,
+          estimatedCount: 8
         };
 
         // 嚴格剔除所有早於現在時間（t < now）的過期班次
@@ -1203,12 +1294,15 @@
             dualStopSummary = `前站 ${fmtHHMM(dep)}開(${fmtHHMM(frontArrive)}到) · 後站 ${fmtHHMM(backDep)}開(${fmtHHMM(backArrive)}到)`;
           }
 
+          // v4.9: 頭 liveCount 班係實時，之後補出嚟嘅係估算。
+          const isEstimated = Boolean(etaData.hasEstimated) && offsetIdx >= (etaData.liveCount || 0);
           return {
             offsetIdx,
             dep,
             waitMins,
             arriveTime,
-            dualStopSummary
+            dualStopSummary,
+            isEstimated
           };
         };
 
@@ -1328,6 +1422,7 @@
                 <span class="${route.opColor} text-[11px] font-extrabold px-2 py-0.5 rounded-md leading-none">${route.operator}</span>
                 <span class="text-2xl font-black tracking-tight leading-none tabular-nums" style="color: var(--text-primary);">${route.number}</span>
                 ${route.isFastest ? `<span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none">最快</span>` : ''}
+                ${route.tripMetricsList && route.tripMetricsList[0] && route.tripMetricsList[0].isEstimated ? `<span class="sub-pill text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-none">估算</span>` : ''}
                 ${isCardLocked ? `<span class="stop-badge text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-none">已鎖定</span>` : ''}
               </div>
 
@@ -1352,7 +1447,7 @@
               ` : ''}
 
               <p class="text-[11px] mt-2 mb-0 truncate tabular-nums" style="color: var(--text-secondary);">
-                <span class="${sourceClass}">${route.etaData.sourceLabel}</span> · 車費 $${route.fare} · 步行/前程 ${route.walkMins} 分
+                <span class="${sourceClass}">${route.etaData.sourceLabel}</span> · 車費 $${route.fare}（僅供參考） · 步行/前程 ${route.walkMins} 分
               </p>
             </div>
 
@@ -1381,7 +1476,9 @@
                 <span class="font-bold text-right">${fmtHHMM(route.prevDeparture)}（${prevElapsedLabel}）</span>
               </div>
               ${route.nextTrips.map(t => {
-                const label = t.offsetIdx === 1 ? '下一班 (API)：' : '再下一班 (API)：';
+                const label = t.isEstimated
+                  ? (t.offsetIdx === 1 ? '下一班 (估算)：' : '再下一班 (估算)：')
+                  : (t.offsetIdx === 1 ? '下一班 (API)：' : '再下一班 (API)：');
                 const isSubLocked = isCardLocked && state.locked.tripOffset === t.offsetIdx;
                 const subWait = t.waitMins <= 0 ? '即將開車' : `等${t.waitMins}分`;
                 return `
@@ -1688,17 +1785,19 @@
       const copyShareBtn = document.getElementById('copyShareDailyUrlBtn');
       if (copyShareBtn) {
         copyShareBtn.onclick = () => {
-          const copied = copyTextToClipboard(SHARE_DAILY_URL);
-          if (copied) {
-            copyShareBtn.textContent = '已複製連結 ✓';
-            showToast('已複製日常分享連結');
-            setTimeout(() => {
-              const btnNow = document.getElementById('copyShareDailyUrlBtn');
-              if (btnNow) btnNow.textContent = '複製分享連結';
-            }, 2200);
-          } else {
-            showToast('請長按上方網址複製');
-          }
+          // v4.9: copyTextToClipboard 而家回傳 Promise，要等結果先決定提示。
+          Promise.resolve(copyTextToClipboard(SHARE_DAILY_URL)).then(copied => {
+            if (copied) {
+              copyShareBtn.textContent = '已複製連結 ✓';
+              showToast('已複製日常分享連結');
+              setTimeout(() => {
+                const btnNow = document.getElementById('copyShareDailyUrlBtn');
+                if (btnNow) btnNow.textContent = '複製分享連結';
+              }, 2200);
+            } else {
+              showToast('複製失敗，請長按上方網址複製');
+            }
+          });
         };
       }
 
@@ -1871,6 +1970,14 @@
       try {
         loadSettings();
         applyTheme(state.settings.theme);
+        // v4.9: Tailwind CDN 載入失敗時顯示提示（系統字體後備仍然可用）。
+        try {
+          if (window.__tailwindFailed || typeof window.tailwind === 'undefined') {
+            const warnEl = document.getElementById('tailwindFallbackWarning');
+            if (warnEl) warnEl.classList.remove('hidden');
+            console.warn('Tailwind CDN 未能載入，已用後備樣式顯示。');
+          }
+        } catch (e) { console.warn('檢查 Tailwind 載入狀態失敗：', e); }
         buildInitialSchedules();
         renderApp();
         restartAutoRefreshTimer();
@@ -1902,6 +2009,8 @@
       btn.onclick = () => {
         if (isDailyShareModeActive()) return;
         const nextTab = btn.dataset.tab;
+        // v4.9: 由其他 tab 入返工 tab，一律由返工開始，唔好留喺上次嘅放工。
+        if (nextTab === 'commute') state.commuteDir = 'toWork';
         state.activeTab = nextTab;
         state.locked = null;
         state.expanded = {};
