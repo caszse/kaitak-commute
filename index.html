@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v4.9</title>
+  <title>啟德返工易 v4.9.1</title>
   <script src="https://cdn.tailwindcss.com" onerror="window.__tailwindFailed=true"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -295,7 +295,7 @@
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.1</span>
         <span id="shareModeBadge" class="hidden stop-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0">日常分享版</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -374,7 +374,7 @@
     // 下面嘅 seq / stopId 做後備（見 fetchKmb5REtas）。
     // =========================================================================
     const APP_CONFIG = {
-      version: 'v4.9',
+      version: 'v4.9.1',
       fares: {
         '86': '7.1',
         '5R_toWork': '6.7',
@@ -1446,8 +1446,11 @@
                 </p>
               ` : ''}
 
-              <p class="text-[11px] mt-2 mb-0 truncate tabular-nums" style="color: var(--text-secondary);">
-                <span class="${sourceClass}">${route.etaData.sourceLabel}</span> · 車費 $${route.fare}（僅供參考） · 步行/前程 ${route.walkMins} 分
+              <p class="text-[11px] mt-2 mb-0 leading-relaxed tabular-nums" style="color: var(--text-secondary);">
+                <span class="${sourceClass}">${route.etaData.sourceLabel}</span>
+              </p>
+              <p class="text-[11px] mt-0.5 mb-0 leading-relaxed tabular-nums" style="color: var(--text-secondary);">
+                車費 $${route.fare}（僅供參考） · 步行/前程 ${route.walkMins} 分
               </p>
             </div>
 
