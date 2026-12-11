@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v4.9.1</title>
+  <title>啟德返工易 v4.9.2</title>
   <script src="https://cdn.tailwindcss.com" onerror="window.__tailwindFailed=true"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -295,7 +295,7 @@
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.1</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.2</span>
         <span id="shareModeBadge" class="hidden stop-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0">日常分享版</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -374,7 +374,7 @@
     // 下面嘅 seq / stopId 做後備（見 fetchKmb5REtas）。
     // =========================================================================
     const APP_CONFIG = {
-      version: 'v4.9.1',
+      version: 'v4.9.2',
       fares: {
         '86': '7.1',
         '5R_toWork': '6.7',
@@ -924,6 +924,25 @@
       return { out: outBest, home: homeBest };
     }
 
+    // v4.9.2: 22D / 22S 雙站實時 — 前站 Miami Quay 同後站天璽．海各自直接查城巴 ETA，
+    // 唔再用前站時間 + 固定分鐘估後站。實測 Miami→天璽：22D 約 3 分半、22S 約 6 分，
+    // 舊計法（+2 分鐘）令後站時間長期早 1–4 分鐘（2026-12-11：官方 app 天璽 17:58，
+    // 本 app 顯示 17:57）。前站、後站、返屋企方向都先試往啟德方向（inbound），
+    // 無實時先試另一方向。
+    async function fetchCtbDualStopPair(route, frontKeywords, backKeywords, homeKeywords) {
+      const fetchKaiTakBoundFirst = async (keywords) => {
+        const inbound = await fetchCtbRouteStopEtas(route, 'inbound', keywords, 0);
+        if (inbound.length > 0) return inbound;
+        return fetchCtbRouteStopEtas(route, 'outbound', keywords, 0);
+      };
+      const [front, back, home] = await Promise.all([
+        fetchKaiTakBoundFirst(frontKeywords),
+        fetchKaiTakBoundFirst(backKeywords),
+        fetchKaiTakBoundFirst(homeKeywords)
+      ]);
+      return { out: { front, back }, home };
+    }
+
     async function refreshAllEtas(isManual = false) {
       if (state.isFetching) return;
       state.isFetching = true;
@@ -932,7 +951,9 @@
       const now = new Date();
       let liveCount = 0;
 
-      const applyLive = (key, liveTimes, label, fallbackIntervalMins) => {
+      // v4.9.2: backLiveTimes 只用於 22D / 22S 雙站路線 — 後站天璽．海嘅實時班次，
+      // 同前站班次分開儲存（backUpcoming / backLiveCount），等卡片顯示真實後站時間。
+      const applyLive = (key, liveTimes, label, fallbackIntervalMins, backLiveTimes) => {
         const futureOnly = (liveTimes || []).filter(t => t.getTime() >= now.getTime());
         if (futureOnly.length > 0) {
           liveCount++;
@@ -948,6 +969,11 @@
             hasEstimated: false,
             estimatedCount: 0
           };
+          if (Array.isArray(backLiveTimes)) {
+            const backFuture = backLiveTimes.filter(t => t.getTime() >= now.getTime());
+            state.etas[key].backUpcoming = backFuture.slice(0, 8);
+            state.etas[key].backLiveCount = backFuture.slice(0, 8).length;
+          }
         }
       };
 
@@ -958,8 +984,8 @@
           fetchCtbRouteStopEtas('608', 'inbound', ['新威園', '英皇道', '鰂魚涌'], 3)
             .then(arr => arr.length ? arr : fetchCtbRouteStopEtas('608', 'outbound', ['新威園', '英皇道', '鰂魚涌'], 3)),
           fetchCtbDirectionalPair('22X', ['維港1號', '承豐道'], ['啟德', '沐安街', 'AIRSIDE']),
-          fetchCtbDirectionalPair('22D', ['Miami', '承豐道', '天璽'], ['啟德', '沐安街', 'AIRSIDE']),
-          fetchCtbDirectionalPair('22S', ['Miami', '承豐道', '天璽'], ['啟德', '沐安街', 'AIRSIDE']),
+          fetchCtbDualStopPair('22D', ['Miami'], ['天璽'], ['啟德', '沐安街', 'AIRSIDE']),
+          fetchCtbDualStopPair('22S', ['Miami'], ['天璽'], ['啟德', '沐安街', 'AIRSIDE']),
           fetchCtbDirectionalPair('20X', ['維港', '承豐道', '郵輪碼頭'], ['金馬倫道', '麼地道', '彌敦道'])
         ]);
 
@@ -971,9 +997,9 @@
 
         applyLive('22X_out', ctb22X.out, '城巴實時 API', 12);
         applyLive('22X_home', ctb22X.home, '城巴實時 API', 12);
-        applyLive('22D_out', ctb22D.out, '城巴實時 API', 15);
+        applyLive('22D_out', ctb22D.out.front, '城巴實時 API', 15, ctb22D.out.back);
         applyLive('22D_home', ctb22D.home, '城巴實時 API', 15);
-        applyLive('22S_out', ctb22S.out, '城巴實時 API', 15);
+        applyLive('22S_out', ctb22S.out.front, '城巴實時 API', 15, ctb22S.out.back);
         applyLive('22S_home', ctb22S.home, '城巴實時 API', 15);
         applyLive('20X_out', ctb20X.out, '城巴實時 API', 15);
         applyLive('20X_home', ctb20X.home, '城巴實時 API', 15);
@@ -1011,6 +1037,19 @@
           entry.sourceLabel = entry.sourceLabel + ' + 估算';
         }
         if (!entry.isLive) entry.sourceLabel = REFERENCE_SCHEDULE_LABEL;
+
+        // v4.9.2: 後站班次同前站一樣補夠 8 班。無實時嘅後站班次用前站時間 + 3 分鐘補
+        // （實測 22D 約 3 分半、22S 約 6 分；3 分鐘係保守後備，寧願叫人早少少出門），
+        // 嗰啲班次喺 evaluateRoutes 會標為估算。
+        if (Array.isArray(entry.backUpcoming)) {
+          entry.backUpcoming = entry.backUpcoming.filter(t => t.getTime() >= currentNow.getTime());
+          const realBackCount = entry.backUpcoming.length;
+          while (entry.backUpcoming.length < 8) {
+            const frontAtIdx = entry.upcoming[entry.backUpcoming.length] || currentNow;
+            entry.backUpcoming.push(addMinutes(frontAtIdx, 3));
+          }
+          entry.backLiveCount = entry.isLive ? realBackCount : 0;
+        }
 
         const { prevDate } = deriveAccuratePrevDeparture(key, entry.upcoming, dynamicInterval, currentNow);
         entry.prevDeparture = prevDate;
@@ -1165,11 +1204,12 @@
             opColor: 'bg-amber-400 text-slate-950',
             number: '22D',
             stop: 'Miami Quay (前站) / 天璽．海 (後站)',
-            extraTag: `雙站校準：前站 ${s.ride22DFrontToKaiTak}分 · 後站(+2分開) ${s.ride22DBackToKaiTak}分`,
+            extraTag: `雙站實時：前站 ${s.ride22DFrontToKaiTak}分 · 後站 ${s.ride22DBackToKaiTak}分`,
             fare: APP_CONFIG.fares['22D'],
             destLabel: '約抵啟德站',
             isDualStop: true,
-            backStopOffsetMins: 2,
+            // v4.9.2: 後站時間直接查天璽．海實時；呢個 3 分鐘只係後站無實時嗰陣嘅後備。
+            backStopOffsetMins: 3,
             frontRideMins: Number(s.ride22DFrontToKaiTak) || 15,
             backRideMins: Number(s.ride22DBackToKaiTak) || 13,
             walkMins: walkFront,
@@ -1181,11 +1221,12 @@
             opColor: 'bg-amber-400 text-slate-950',
             number: '22S',
             stop: 'Miami Quay (前站) / 天璽．海 (後站)',
-            extraTag: `雙站校準：前站 ${s.ride22SFrontToKaiTak}分 · 後站(+2分開) ${s.ride22SBackToKaiTak}分`,
+            extraTag: `雙站實時：前站 ${s.ride22SFrontToKaiTak}分 · 後站 ${s.ride22SBackToKaiTak}分`,
             fare: APP_CONFIG.fares['22S'],
             destLabel: '約抵啟德站',
             isDualStop: true,
-            backStopOffsetMins: 2,
+            // v4.9.2: 後站時間直接查天璽．海實時；呢個 3 分鐘只係後站無實時嗰陣嘅後備。
+            backStopOffsetMins: 3,
             frontRideMins: Number(s.ride22SFrontToKaiTak) || 18,
             backRideMins: Number(s.ride22SBackToKaiTak) || 16,
             walkMins: walkFront,
@@ -1287,15 +1328,31 @@
           const arriveTime = addMinutes(dep, def.rideAndWalkMins);
 
           let dualStopSummary = '';
+          let backDerived = false;
           if (def.isDualStop) {
-            const backDep = addMinutes(dep, def.backStopOffsetMins || 2);
+            // v4.9.2: 後站用天璽．海直接查返嚟嘅實時，唔再用前站 + 2 分鐘估。
+            // 同一班車嘅後站時間係前站開車之後第一個後站班次（正常同班次 index 對齊；
+            // 若前站啱啱開出、後站仲有上一班車未到，咁搵唔會錯配去上一班車）。
+            // 搵唔到實時先用前站 + 3 分鐘後備（實測 22D 約 3 分半），並標為估算。
+            const backTimes = (etaData.backUpcoming || []).filter(t => t.getTime() >= now.getTime());
+            const backIdx = backTimes.findIndex(t => t.getTime() > dep.getTime());
+            let backDep;
+            if (backIdx !== -1) {
+              backDep = backTimes[backIdx];
+              backDerived = backIdx >= (etaData.backLiveCount || 0);
+            } else {
+              backDep = addMinutes(dep, def.backStopOffsetMins || 3);
+              backDerived = true;
+            }
             const backArrive = addMinutes(backDep, def.backRideMins);
             const frontArrive = addMinutes(dep, def.frontRideMins);
             dualStopSummary = `前站 ${fmtHHMM(dep)}開(${fmtHHMM(frontArrive)}到) · 後站 ${fmtHHMM(backDep)}開(${fmtHHMM(backArrive)}到)`;
           }
 
           // v4.9: 頭 liveCount 班係實時，之後補出嚟嘅係估算。
-          const isEstimated = Boolean(etaData.hasEstimated) && offsetIdx >= (etaData.liveCount || 0);
+          // v4.9.2: 後站時間係估算出嚟嘅話，成班都標為估算。
+          const isEstimated = (Boolean(etaData.hasEstimated) && offsetIdx >= (etaData.liveCount || 0))
+            || (def.isDualStop && backDerived);
           return {
             offsetIdx,
             dep,
