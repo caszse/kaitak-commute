@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v4.9.2</title>
+  <title>啟德返工易 v4.9.3</title>
   <script src="https://cdn.tailwindcss.com" onerror="window.__tailwindFailed=true"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -295,7 +295,7 @@
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.2</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.3</span>
         <span id="shareModeBadge" class="hidden stop-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0">日常分享版</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -374,7 +374,7 @@
     // 下面嘅 seq / stopId 做後備（見 fetchKmb5REtas）。
     // =========================================================================
     const APP_CONFIG = {
-      version: 'v4.9.2',
+      version: 'v4.9.3',
       fares: {
         '86': '7.1',
         '5R_toWork': '6.7',
@@ -1370,6 +1370,18 @@
         const prevDep = etaData.prevDeparture || addMinutes(primary.dep, -(etaData.intervalMins || 12));
         const prevElapsedMins = Math.max(0, diffMinutesRound(now, prevDep));
 
+        // v4.9.3: 剛開出的班次保留在主卡顯示最多 10 分鐘，並標明已開出，
+        // 避免長班距路線（例如 22X 約 30 分鐘一班）一過開車時間便只顯示
+        // 下一班及很長的等候時間，令人誤以為中間沒有班次。下一班可乘搭
+        // 的班次仍同時顯示；「最快」及等候時間仍以下一班計算。
+        // 若下一班在 5 分鐘內開出，則不以已開出班次佔據主位置，以免錯過下一班。
+        const recentDepartedDep = (
+          prevDep.getTime() < now.getTime()
+          && prevElapsedMins <= 10
+          && primary.waitMins > 5
+          && prevDep.getTime() < primary.dep.getTime()
+        ) ? prevDep : null;
+
         return {
           ...def,
           etaData,
@@ -1381,6 +1393,7 @@
           nextTrips,
           prevDeparture: prevDep,
           prevElapsedMins,
+          recentDepartedDep,
           isFastest: false
         };
       });
@@ -1470,6 +1483,15 @@
         ? '剛剛開出'
         : `約 ${route.prevElapsedMins} 分鐘前開出`;
 
+      // v4.9.3: 主卡右欄優先顯示剛開出的班次（10 分鐘內），並同時列出下一班。
+      const recentDeparted = route.recentDepartedDep || null;
+      const mainDep = recentDeparted || route.primaryDep;
+      const mainDepLabel = recentDeparted ? '已開出' : '開車';
+      const mainPillText = recentDeparted
+        ? (route.prevElapsedMins < 1 ? '剛剛開出' : `已開出約 ${route.prevElapsedMins} 分鐘`)
+        : pill.text;
+      const mainPillClass = recentDeparted ? 'sub-pill' : (pill.isUrgent ? 'urgent-pill' : 'gold-pill');
+
       return `
         <article class="surface-card ${isCardLocked ? 'locked-card' : ''} p-3.5 cursor-pointer select-none" data-lock-route="${route.key}">
           <div class="flex items-start justify-between gap-2.5">
@@ -1509,19 +1531,29 @@
               <p class="text-[11px] mt-0.5 mb-0 leading-relaxed tabular-nums" style="color: var(--text-secondary);">
                 車費 $${route.fare}（僅供參考） · 步行/前程 ${route.walkMins} 分
               </p>
+              ${recentDeparted ? '' : `
+                <p class="text-[11px] mt-0.5 mb-0 leading-relaxed tabular-nums" style="color: var(--text-muted);">
+                  上一班 ${fmtHHMM(route.prevDeparture)} 開車（${prevElapsedLabel}）
+                </p>
+              `}
             </div>
 
             <!-- 右欄：只顯示開車時間、等 X 分膠囊與預計抵達時間 -->
             <div class="text-right shrink-0 flex flex-col items-end">
               <div class="flex items-baseline gap-1 tabular-nums">
-                <span class="text-2xl font-black leading-none" style="color: var(--text-primary);">${fmtHHMM(route.primaryDep)}</span>
-                <span class="text-xs font-bold" style="color: var(--text-secondary);">開車</span>
+                <span class="text-2xl font-black leading-none" style="color: var(--text-primary);">${fmtHHMM(mainDep)}</span>
+                <span class="text-xs font-bold" style="color: var(--text-secondary);">${mainDepLabel}</span>
               </div>
 
-              <span class="${pill.isUrgent ? 'urgent-pill' : 'gold-pill'} inline-block text-xs px-2.5 py-1 rounded-full mt-1.5 tabular-nums">
-                ${pill.text}
+              <span class="${mainPillClass} inline-block text-xs px-2.5 py-1 rounded-full mt-1.5 tabular-nums">
+                ${mainPillText}
               </span>
 
+              ${recentDeparted ? `
+                <span class="text-xs font-extrabold mt-1.5 tabular-nums" style="color: var(--text-primary);">
+                  下一班 ${fmtHHMM(route.primaryDep)} 開車 · 等 ${route.waitMins} 分
+                </span>
+              ` : ''}
               <span class="text-xs font-extrabold mt-1.5 tabular-nums" style="color: var(--text-primary);">
                 ${fmtHHMM(route.arriveTime)} ${route.destLabel}
               </span>
