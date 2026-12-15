@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="啟德返工易" />
-  <title>啟德返工易 v4.9.3</title>
+  <title>啟德返工易 v4.9.4</title>
   <script src="https://cdn.tailwindcss.com" onerror="window.__tailwindFailed=true"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -295,7 +295,7 @@
     <header id="appHeader" class="app-header">
       <div class="flex items-center gap-2 min-w-0">
         <h1 class="text-[19px] font-black tracking-tight m-0 truncate" style="color: var(--text-primary);">啟德返工易</h1>
-        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.3</span>
+        <span class="gold-pill text-[11px] px-2 py-0.5 rounded-full leading-none shrink-0">v4.9.4</span>
         <span id="shareModeBadge" class="hidden stop-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full leading-none shrink-0">日常分享版</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -374,7 +374,7 @@
     // 下面嘅 seq / stopId 做後備（見 fetchKmb5REtas）。
     // =========================================================================
     const APP_CONFIG = {
-      version: 'v4.9.3',
+      version: 'v4.9.4',
       fares: {
         '86': '7.1',
         '5R_toWork': '6.7',
@@ -1370,14 +1370,15 @@
         const prevDep = etaData.prevDeparture || addMinutes(primary.dep, -(etaData.intervalMins || 12));
         const prevElapsedMins = Math.max(0, diffMinutesRound(now, prevDep));
 
-        // v4.9.3: 剛開出的班次保留在主卡顯示最多 10 分鐘，並標明已開出，
-        // 避免長班距路線（例如 22X 約 30 分鐘一班）一過開車時間便只顯示
-        // 下一班及很長的等候時間，令人誤以為中間沒有班次。下一班可乘搭
-        // 的班次仍同時顯示；「最快」及等候時間仍以下一班計算。
+        // v4.9.4: 剛開出的班次只在開出後 2 分鐘內保留在主卡大字顯示，
+        // 並標明已開出；超過 2 分鐘便不再佔據主位置，主卡返回下一班，
+        // 上一班只在主卡細字顯示。下一班可乘搭的班次仍同時顯示；
+        // 「最快」及等候時間仍以下一班計算。
         // 若下一班在 5 分鐘內開出，則不以已開出班次佔據主位置，以免錯過下一班。
+        const prevElapsedMs = now.getTime() - prevDep.getTime();
         const recentDepartedDep = (
           prevDep.getTime() < now.getTime()
-          && prevElapsedMins <= 10
+          && prevElapsedMs <= 2 * 60000
           && primary.waitMins > 5
           && prevDep.getTime() < primary.dep.getTime()
         ) ? prevDep : null;
@@ -1408,6 +1409,17 @@
         }
         evaluated[bestIdx].isFastest = true;
       }
+
+      // v4.9.4: 卡片按下一班未來開車時間由早至遲排序，不按上一班已開出時間排序。
+      // 同一開車時間則按預計抵達時間排序；已鎖定路線仍置頂。
+      evaluated.sort((a, b) => {
+        const aLocked = state.locked && state.locked.routeKey === a.key ? 0 : 1;
+        const bLocked = state.locked && state.locked.routeKey === b.key ? 0 : 1;
+        if (aLocked !== bLocked) return aLocked - bLocked;
+        const depDiff = a.primaryDep.getTime() - b.primaryDep.getTime();
+        if (depDiff !== 0) return depDiff;
+        return a.arriveTime.getTime() - b.arriveTime.getTime();
+      });
 
       return evaluated;
     }
@@ -1483,7 +1495,7 @@
         ? '剛剛開出'
         : `約 ${route.prevElapsedMins} 分鐘前開出`;
 
-      // v4.9.3: 主卡右欄優先顯示剛開出的班次（10 分鐘內），並同時列出下一班。
+      // v4.9.4: 主卡右欄優先顯示剛開出的班次（2 分鐘內），並同時列出下一班。
       const recentDeparted = route.recentDepartedDep || null;
       const mainDep = recentDeparted || route.primaryDep;
       const mainDepLabel = recentDeparted ? '已開出' : '開車';
